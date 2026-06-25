@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자사몰 매출 통합 대시보드</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface2: #eef0f4;
+    --border: #e2e5ec;
+    --accent: #5b6ef5;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --text: #1a1f2e;
+    --text-dim: #5b6373;
+    --text-faint: #9aa1b0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* ── 헤더 ── */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-left h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color:#1a1f2e;
+  }
+  .header-left .sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .badge span { color: var(--green); font-weight: 600; }
+
+  /* ── KPI 카드 ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.purple::before { background: var(--accent2); }
+  .kpi-card.yellow::before { background: var(--yellow); }
+
+  .kpi-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color:#1a1f2e;
+    line-height: 1;
+  }
+  .kpi-value .unit {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dim);
+    margin-left: 2px;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 8px;
+  }
+  .kpi-sub .up { color: var(--green); }
+  .kpi-sub .down { color: var(--red); }
+
+  .kpi-dual { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+  .kpi-dual .row { display: flex; align-items: baseline; justify-content: space-between; }
+  .kpi-dual .row .tag { font-size: 11px; color: var(--text-dim); font-weight: 500; }
+  .kpi-dual .row .num { font-size: 22px; font-weight: 700; color:#1a1f2e; letter-spacing: -0.5px; line-height: 1; }
+  .kpi-dual .row .num .unit { font-size: 12px; font-weight: 500; color: var(--text-dim); margin-left: 2px; }
+
+  /* ── 2단 레이아웃 ── */
+  .row {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .row-2 { grid-template-columns: 1.6fr 1fr; }
+  .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .row-half { grid-template-columns: 1fr 1fr; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .card-title .dot.green { background: var(--green); }
+  .card-title .dot.purple { background: var(--accent2); }
+  .card-title .dot.yellow { background: var(--yellow); }
+
+  /* ── 차트 컨테이너 ── */
+  .chart-wrap { position: relative; }
+
+  /* ── 월별 비교 바 ── */
+  .month-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .month-bar-row .month-label {
+    width: 36px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    font-size: 11px;
+  }
+  .month-bar-row .bars { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .bar-track {
+    height: 7px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill-25 {
+    height: 100%;
+    background: var(--text-faint);
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .bar-fill-26 {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .month-bar-row .val {
+    width: 56px;
+    text-align: right;
+    font-size: 11px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  /* ── 주간 테이블 ── */
+  .week-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .week-table th {
+    text-align: left;
+    color: var(--text-dim);
+    font-weight: 500;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .week-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--surface2);
+    color: var(--text);
+  }
+  .week-table tr:last-child td { border-bottom: none; }
+  .week-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .week-table td.dim { color: var(--text-dim); }
+  .badge-month {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    display: inline-block;
+  }
+  .badge-month.active { background: rgba(91,110,245,0.15); border-color: var(--accent); color: var(--accent); }
+
+  /* ── 누적 진행바 ── */
+  .progress-track {
+    height: 10px;
+    background: var(--surface2);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 10px 0 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 1s ease;
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* ── 중고등 비중 ── */
+  .ratio-bar {
+    display: flex;
+    height: 28px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .ratio-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    transition: width 0.6s ease;
+  }
+
+  /* ── 범례 ── */
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 2px;
+  }
+
+  /* ── 메모 태그 ── */
+  .memo-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(251,191,36,0.12);
+    border: 1px solid rgba(251,191,36,0.3);
+    color: var(--yellow);
+    margin-left: 4px;
+  }
+
+  /* ── 달성률 게이지 ── */
+  .gauge-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+  }
+  .gauge-num {
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: -2px;
+    color:#1a1f2e;
+    line-height: 1;
+  }
+  .gauge-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+  .gauge-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 16px;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .gauge-sub strong { color: var(--text); }
+
+  canvas { max-width: 100%; }
+  /* ── 베스트 교재 TOP10 ── */
+  .best-tag { font-size:11px; font-weight:600; padding:3px 9px; border-radius:6px; background:var(--surface-2,#1f2330); color:var(--accent2); margin-left:6px; }
+  .best-sub { font-size:11.5px; color:var(--text-faint); margin:-6px 0 14px; }
+  .wk-sel { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+  .wk-btn { font-size:11px; padding:6px 11px; border-radius:7px; background:rgba(148,163,184,.08); border:1px solid var(--border,#2a3550); color:var(--text-dim); cursor:pointer; transition:all .15s; font-family:inherit; }
+  .wk-btn:hover { border-color:var(--accent); color:#1a1f2e; }
+  .wk-btn.on { background:var(--accent); border-color:var(--accent); color:#1a1f2e; font-weight:600; }
+  .book-list { display:flex; flex-direction:column; gap:8px; }
+  .book { display:flex; align-items:center; gap:12px; padding:10px 13px; background:rgba(148,163,184,.06); border-radius:9px; border:1px solid transparent; transition:border .15s; }
+  .book:hover { border-color:var(--border,#2a3550); }
+  .book-rank { font-size:15px; font-weight:800; width:30px; text-align:center; flex-shrink:0; }
+  .book-rank.r1 { color:#fcd34d; } .book-rank.r2 { color:#cbd5e1; } .book-rank.r3 { color:#d97757; }
+  .book-rank.rx { color:var(--text-faint); font-size:13px; }
+  .book-info { flex:1; min-width:0; }
+  .book-name { font-size:12.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .book-meta { font-size:10.5px; color:var(--text-dim); margin-top:2px; }
+  .book-bar { height:3px; background:var(--accent2); border-radius:2px; margin-top:5px; opacity:.5; }
+  .book-amt { font-size:13px; font-weight:700; text-align:right; flex-shrink:0; color:var(--accent2); }
+  .book-empty { color:var(--text-faint); text-align:center; padding:28px; font-size:12.5px; }
+
+/* ===== 사업 전환 네비게이션 (공통) ===== */
+.biz-nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(0,0,0,.07);
+  padding:11px 20px;margin:-24px -24px 22px;flex-wrap:wrap}
+.biz-nav .bn-brand{font-size:12.5px;font-weight:700;color:#e8edf6;margin-right:6px;letter-spacing:-.3px;white-space:nowrap}
+.biz-nav .bn-brand .bn-dim{color:#6b7280;font-weight:500;margin-left:4px}
+.biz-nav a.bn-link{font-size:12.5px;font-weight:600;color:#9aa3b5;text-decoration:none;
+  padding:7px 14px;border-radius:8px;border:1px solid transparent;transition:.15s;font-family:inherit;white-space:nowrap}
+.biz-nav a.bn-link:hover{color:#1a1f2e;background:rgba(0,0,0,.05)}
+.biz-nav a.bn-link.on{color:#fff;background:#5b6ef5;border-color:#5b6ef5}
+.biz-nav a.bn-link.summary{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.1)}
+.biz-nav a.bn-link.summary.on{background:#2dd4bf;border-color:#2dd4bf;color:#06281f}
+.biz-nav .bn-spacer{flex:1}
+@media(max-width:640px){.biz-nav{padding:9px 14px;margin:-16px -16px 16px;gap:5px}
+  .biz-nav .bn-brand{width:100%;margin-bottom:4px}
+  .biz-nav a.bn-link{padding:6px 11px;font-size:11.5px}}
+</style>
+</head>
+<body>
+
+
+<div class="biz-nav">
+  <span class="bn-brand">매출 대시보드<span class="bn-dim">2026</span></span>
+  <a class="bn-link summary" href="index.html">📊 전체 요약</a>
+  <a class="bn-link  on" href="jasamol.html">자사몰</a>
+  <a class="bn-link" href="platform.html">플랫폼파트</a>
+  <a class="bn-link" href="julab.html">주랩</a>
+</div>
+
+<div class="header">
+  <div class="header-left">
+    <h1>자사몰 매출 통합 대시보드</h1>
+    <div class="sub">NE능률 디지털마케팅파트 · SAP 기준 · 2025–2026</div>
+  </div>
+  <div class="badge">기준일 <span>2026. 6. 22</span></div>
+</div>
+
+<!-- KPI 카드 -->
+<div class="kpi-grid">
+  <div class="kpi-card green">
+    <div class="kpi-label">2026 누적매출 (6월까지)</div>
+    <div class="kpi-value">2,880<span class="unit">만원</span></div>
+    <div class="kpi-sub"><span class="up">▲ 전년 동기 대비 진행 중</span></div>
+  </div>
+  <div class="kpi-card purple">
+    <div class="kpi-label">전년 대비 달성률</div>
+    <div class="kpi-value">51.7<span class="unit">%</span></div>
+    <div class="kpi-sub">연간 목표 기준 하반기 남음</div>
+  </div>
+  <div class="kpi-card yellow">
+    <div class="kpi-label">6월 중고등 교재 비중</div>
+    <div class="kpi-value">29.4<span class="unit">%</span></div>
+    <div class="kpi-sub">5월 10.2% → <span class="up">▲ 19.2%p 증가</span></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">6월 구매 현황</div>
+    <div class="kpi-dual">
+      <div class="row"><span class="tag">구매건수</span><span class="num">58<span class="unit">건</span></span></div>
+      <div class="row"><span class="tag">구매자수</span><span class="num">55<span class="unit">명</span></span></div>
+    </div>
+    <div class="kpi-sub">결제완료 기준 · 고유 집계</div>
+  </div>
+</div>
+
+<!-- 월별 비교 + 달성률 -->
+<div class="row row-2">
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>월별 매출 비교 — 2025 vs 2026</div>
+    <div class="chart-wrap" style="height:220px;">
+      <canvas id="monthChart"></canvas>
+    </div>
+    <div class="legend" style="margin-top:14px;">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--text-faint)"></div>2025</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>2026</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot green"></span>연간 달성률 현황</div>
+    <div class="gauge-wrap">
+      <div class="gauge-num">51.7%</div>
+      <div class="gauge-label">2025 총매출 대비</div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" style="width:51.7%"></div>
+    </div>
+    <div class="progress-labels">
+      <span>0</span>
+      <span style="color:var(--accent)">현재 2,880만</span>
+      <span>목표 5,575만</span>
+    </div>
+    <div class="gauge-sub" style="margin-top:18px;">
+      <strong>잔여 목표</strong> 약 2,695만원<br>
+      하반기 6개월 남음 · 월 평균 <strong>449만원</strong> 필요
+    </div>
+  </div>
+</div>
+
+<!-- 누적매출 라인 + 중고등 비중 -->
+<div class="row row-half">
+  <div class="card">
+    <div class="card-title"><span class="dot purple"></span>누적매출 추이 비교</div>
+    <div class="chart-wrap" style="height:180px;">
+      <canvas id="cumChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot yellow"></span>월별 중고등 교재 비중</div>
+    <div class="chart-wrap" style="height:180px;">
+      <canvas id="ratioChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- 주간 매출 입력 현황 -->
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-title"><span class="dot"></span>2026 주간 매출 입력 현황</div>
+  <table class="week-table">
+    <thead>
+      <tr>
+        <th>월</th>
+        <th>주차</th>
+        <th>기준일</th>
+        <th class="num" style="text-align:right">전체 주간 매출</th>
+        <th class="num" style="text-align:right">중고등 매출</th>
+        <th class="num" style="text-align:right">중고등 비중</th>
+        <th class="num" style="text-align:right">구매건수</th>
+        <th class="num" style="text-align:right">구매자수</th>
+        <th>비고</th>
+      </tr>
+    </thead>
+    <tbody id="weeklyBody"></tbody>
+  </table>
+</div>
+
+<!-- 주별 베스트 교재 TOP 10 -->
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-title"><span class="dot purple"></span>주별 베스트 교재 TOP 10 <span class="best-tag" id="bestTag">-</span></div>
+  <div class="best-sub">교재 분류 · 매출 기준 · 주차를 선택하세요</div>
+  <div class="wk-sel" id="wkSel"></div>
+  <div class="book-list" id="bookList"></div>
+</div>
+
+<!-- 월별 세부 현황 -->
+<div class="row row-half">
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>2025 월별 세부 매출</div>
+    <table class="week-table">
+      <thead>
+        <tr>
+          <th>월</th>
+          <th class="num" style="text-align:right">매출</th>
+          <th class="num" style="text-align:right">전월비</th>
+          <th class="num" style="text-align:right">누적</th>
+        </tr>
+      </thead>
+      <tbody id="body2025"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="dot green"></span>2026 월별 세부 매출</div>
+    <table class="week-table">
+      <thead>
+        <tr>
+          <th>월</th>
+          <th class="num" style="text-align:right">매출</th>
+          <th class="num" style="text-align:right">전월비</th>
+          <th class="num" style="text-align:right">누적</th>
+        </tr>
+      </thead>
+      <tbody id="body2026"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// ── 데이터 ──────────────────────────────────────────────
+const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+const d25 = {
+  monthly: [1725750,3716400,2545170,17031050,2298550,2640500,10860899,2634800,4125000,2208723,2734800,3234460],
+  cumul:   [1725750,5442150,7987320,25018370,27316920,29957420,40818319,43453119,47578119,49786842,52521642,55756102],
+  mom:     [null,1.153,-0.315,5.692,-0.865,0.149,3.113,-0.757,0.566,-0.465,0.238,0.183],
+  memo:    ['','','','김원장 프로모션','','','김원장 프로모션','','','','','']
+};
+
+const d26 = {
+  monthly: [2615960,3011150,3009103,4521850,11551900,4095473,0,0,0,0,0,0],
+  cumul:   [2615960,5627110,8636213,13158063,24709963,28805436,28805436,28805436,28805436,28805436,28805436,28805436],
+  mom:     [null,0.151,-0.001,0.503,1.555,-0.645,null,null,null,null,null,null],
+  midRatio:[0,0,0,0.0584,0.1017,0.2941,null,null,null,null,null,null],
+  midSales:[0,0,0,264050,1174850,1204300,0,0,0,0,0,0]
+};
+
+const weekly = [
+  {month:'5월',week:'2주',date:'5/12 기준',total:2391100,mid:526800,ratio:0.2203,orders:20,buyers:20,note:'5/12 합계 및 중고등'},
+  {month:'5월',week:'3주',date:'5/18 기준',total:535950,mid:287900,ratio:0.5372,orders:16,buyers:16,note:''},
+  {month:'5월',week:'4주',date:'5/26 기준',total:8114050,mid:275050,ratio:0.0339,orders:18,buyers:18,note:'소지니어스 구구단 720만'},
+  {month:'5월',week:'5주',date:'5/31 기준',total:510800,mid:85100,ratio:0.1666,orders:0,buyers:0,note:'5/26주와 동일주차'},
+  {month:'6월',week:'1주',date:'6/1 기준',total:320500,mid:21400,ratio:0.0668,orders:21,buyers:21,note:''},
+  {month:'6월',week:'2주',date:'6/9 기준',total:2581023,mid:603550,ratio:0.2338,orders:17,buyers:17,note:''},
+  {month:'6월',week:'3주',date:'6/15 기준',total:755600,mid:408300,ratio:0.5404,orders:15,buyers:15,note:''},
+  {month:'6월',week:'4주',date:'6/22 기준',total:438350,mid:171050,ratio:0.3902,orders:5,buyers:5,note:''},
+];
+
+// ── 유틸 ──────────────────────────────────────────────
+function fmt(v) {
+  if (!v || v === 0) return '-';
+  if (v >= 10000000) return (v/10000000).toFixed(1)+'천만';
+  if (v >= 1000000)  return (v/1000000).toFixed(1)+'백만';
+  if (v >= 10000)    return Math.round(v/10000)+'만';
+  return v.toLocaleString();
+}
+function fmtMom(v) {
+  if (v === null || v === undefined) return '<span style="color:var(--text-faint)">-</span>';
+  const pct = (v * 100).toFixed(1);
+  const cls = v >= 0 ? 'up' : 'down';
+  const arrow = v >= 0 ? '▲' : '▼';
+  return `<span class="${cls}">${arrow}${Math.abs(pct)}%</span>`;
+}
+function fmtRatio(v) {
+  if (!v) return '-';
+  return (v*100).toFixed(1)+'%';
+}
+
+// ── 주간 테이블 ──
+const weeklyBody = document.getElementById('weeklyBody');
+let lastMonth = '';
+weekly.forEach(r => {
+  const isNewMonth = r.month !== lastMonth;
+  lastMonth = r.month;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><span class="badge-month ${isNewMonth ? 'active' : ''}">${r.month}</span></td>
+    <td class="dim">${r.week}</td>
+    <td class="dim">${r.date}</td>
+    <td class="num">${r.total.toLocaleString()}</td>
+    <td class="num">${r.mid.toLocaleString()}</td>
+    <td class="num" style="color:var(--accent2)">${fmtRatio(r.ratio)}</td>
+    <td class="num">${r.orders ? r.orders.toLocaleString() : '-'}</td>
+    <td class="num">${r.buyers ? r.buyers.toLocaleString() : '-'}</td>
+    <td class="dim" style="font-size:11px;">${r.note ? `<span class="memo-tag">${r.note}</span>` : ''}</td>
+  `;
+  weeklyBody.appendChild(tr);
+});
+
+// ── 2025 테이블 ──
+const body25 = document.getElementById('body2025');
+d25.monthly.forEach((v, i) => {
+  if (v === 0) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${MONTHS[i]}</td>
+    <td class="num">${fmt(v)}</td>
+    <td class="num">${fmtMom(d25.mom[i])}</td>
+    <td class="num" style="color:var(--text-dim)">${fmt(d25.cumul[i])}</td>
+  `;
+  body25.appendChild(tr);
+});
+
+// ── 2026 테이블 ──
+const body26 = document.getElementById('body2026');
+d26.monthly.forEach((v, i) => {
+  if (v === 0) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${MONTHS[i]}</td>
+    <td class="num">${fmt(v)}</td>
+    <td class="num">${fmtMom(d26.mom[i])}</td>
+    <td class="num" style="color:var(--text-dim)">${fmt(d26.cumul[i])}</td>
+  `;
+  body26.appendChild(tr);
+});
+
+// ── Chart.js 공통 옵션 ──
+const baseFont = { family: "'Pretendard', sans-serif" };
+Chart.defaults.font = baseFont;
+Chart.defaults.color = '#94a3b8';
+
+const GRID = { color: 'rgba(0,0,0,0.08)', drawBorder: false };
+const TICK = { color: '#475569', font: { size: 11 } };
+
+// ── 월별 비교 바 차트 ──
+new Chart(document.getElementById('monthChart'), {
+  type: 'bar',
+  data: {
+    labels: MONTHS.slice(0, 6),
+    datasets: [
+      {
+        label: '2025',
+        data: d25.monthly.slice(0, 6),
+        backgroundColor: 'rgba(120,130,150,0.6)',
+        borderRadius: 4,
+        borderSkipped: false,
+      },
+      {
+        label: '2026',
+        data: d26.monthly.slice(0, 6),
+        backgroundColor: 'rgba(91,110,245,0.85)',
+        borderRadius: 4,
+        borderSkipped: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toLocaleString()}원`
+        }
+      }
+    },
+    scales: {
+      x: { grid: GRID, ticks: TICK },
+      y: {
+        grid: GRID,
+        ticks: {
+          ...TICK,
+          callback: v => v >= 1000000 ? (v/1000000).toFixed(0)+'M' : v
+        }
+      }
+    }
+  }
+});
+
+// ── 누적 라인 차트 ──
+new Chart(document.getElementById('cumChart'), {
+  type: 'line',
+  data: {
+    labels: MONTHS.slice(0, 6),
+    datasets: [
+      {
+        label: '2025 누적',
+        data: d25.cumul.slice(0, 6),
+        borderColor: '#475569',
+        backgroundColor: 'rgba(120,130,150,0.05)',
+        borderWidth: 2,
+        pointRadius: 3,
+        fill: true,
+        tension: 0.4,
+      },
+      {
+        label: '2026 누적',
+        data: d26.cumul.slice(0, 6),
+        borderColor: '#a78bfa',
+        backgroundColor: 'rgba(167,139,250,0.08)',
+        borderWidth: 2,
+        pointRadius: 3,
+        fill: true,
+        tension: 0.4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toLocaleString()}원`
+        }
+      }
+    },
+    scales: {
+      x: { grid: GRID, ticks: TICK },
+      y: {
+        grid: GRID,
+        ticks: {
+          ...TICK,
+          callback: v => v >= 10000000 ? (v/10000000).toFixed(1)+'천만' : (v/1000000).toFixed(0)+'M'
+        }
+      }
+    }
+  }
+});
+
+// ── 중고등 비중 라인 차트 ──
+new Chart(document.getElementById('ratioChart'), {
+  type: 'line',
+  data: {
+    labels: ['4월','5월','6월'],
+    datasets: [
+      {
+        label: '중고등 비중',
+        data: [5.84, 10.17, 29.41],
+        borderColor: '#fbbf24',
+        backgroundColor: 'rgba(251,191,36,0.1)',
+        borderWidth: 2,
+        pointRadius: 5,
+        pointBackgroundColor: '#fbbf24',
+        fill: true,
+        tension: 0.4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.raw.toFixed(1)}%`
+        }
+      }
+    },
+    scales: {
+      x: { grid: GRID, ticks: TICK },
+      y: {
+        grid: GRID,
+        ticks: {
+          ...TICK,
+          callback: v => v + '%'
+        },
+        max: 35
+      }
+    }
+  }
+});
+
+// ── 주별 베스트 교재 TOP 10 ──
+const BEST_TOP10 = {"2026-06-22": {"label": "06/22~06/28", "items": [{"name": "(2ED) Subject Link 2", "qty": 1, "amt": 16900}, {"name": "능률VOCA 고등 기본 (2025 개정)", "qty": 1, "amt": 16900}]}, "2026-06-15": {"label": "06/15~06/21", "items": [{"name": "쇼타임 3-1 / The King Has Donkey Ears!", "qty": 10, "amt": 81000}, {"name": "Grammar Space KIDS 1", "qty": 1, "amt": 73800}, {"name": "Subject Link Starter 1", "qty": 3, "amt": 40500}, {"name": "Grammar Ten 완성 2", "qty": 1, "amt": 36450}, {"name": "능률VOCA 어원편 고등 (2025 개정)", "qty": 2, "amt": 35600}, {"name": "Reading Sense 3", "qty": 1, "amt": 35100}, {"name": "능률VOCA 고등 기본 (2025 개정)", "qty": 1, "amt": 16900}, {"name": "Grammar Zone 중등 기본 (2025 개정)", "qty": 1, "amt": 16900}, {"name": "달곰한 Sentence Writing 1", "qty": 1, "amt": 15100}, {"name": "Easy Link 2", "qty": 1, "amt": 14500}]}, "2026-06-08": {"label": "06/08~06/14", "items": [{"name": "Insight Link 6", "qty": 1, "amt": 388800}, {"name": "수능만만 영어듣기 35회 (2022 개정)", "qty": 1, "amt": 289500}, {"name": "달곰한 Sentence Writing 2", "qty": 8, "amt": 214200}, {"name": "Speaking Stage Starter 1: Short Conversations", "qty": 4, "amt": 128000}, {"name": "달곰한 Sentence Writing 1", "qty": 2, "amt": 118400}, {"name": "Insight Link Starter 1", "qty": 1, "amt": 67000}, {"name": "Grammar Zone 고등 필수 (2025 개정)", "qty": 1, "amt": 45600}, {"name": "Easy Link Starter 2", "qty": 1, "amt": 39200}, {"name": "Read It! 150 - 1", "qty": 2, "amt": 31300}, {"name": "쇼타임 2-1 / The Cat with Boots (SET: Work Book 포함)", "qty": 1, "amt": 26800}]}, "2026-06-01": {"label": "06/01~06/07", "items": [{"name": "Easy Link 2 Word Book", "qty": 12, "amt": 370100}, {"name": "Speaking Stage 1: Conversations and Short Speeches", "qty": 7, "amt": 345600}, {"name": "Phonics Code 2: Workbook", "qty": 5, "amt": 234000}, {"name": "Read It! 100 - 1", "qty": 4, "amt": 211200}, {"name": "능률 VOCA 중등 고난도 (2025 개정)", "qty": 2, "amt": 95200}, {"name": "쇼타임 1-4 / The Three Hungry Goats", "qty": 11, "amt": 89100}, {"name": "초등 Grammar Inside 1", "qty": 2, "amt": 79200}, {"name": "NELT 문법 실전 모의고사 LEVEL 3", "qty": 6, "amt": 70200}, {"name": "(2ED) Subject Link Starter 1", "qty": 1, "amt": 48200}, {"name": "Easy Link Starter 1", "qty": 3, "amt": 43200}]}, "2026-05-25": {"label": "05/25~05/31", "items": [{"name": "Write Right 1", "qty": 12, "amt": 151200}, {"name": "Read It! 30 - 3", "qty": 7, "amt": 96100}, {"name": "Come On, Everyone 3 SB : Word Book", "qty": 1, "amt": 92800}, {"name": "(2ED) Subject Link 3", "qty": 1, "amt": 43200}, {"name": "Read It! 50 - 1", "qty": 1, "amt": 38700}, {"name": "달곰한 Sentence Writing 1", "qty": 1, "amt": 38700}, {"name": "Write Right 3", "qty": 1, "amt": 37800}, {"name": "달곰한 Sentence Writing 2", "qty": 3, "amt": 33600}, {"name": "능률 VOCA 중등 고난도 (2025 개정)", "qty": 1, "amt": 31300}, {"name": "Listening Stage 3", "qty": 1, "amt": 29500}]}, "2026-05-18": {"label": "05/18~05/24", "items": [{"name": "라랑스 무제노트 (100권)", "qty": 4, "amt": 280000}, {"name": "Insight Link Starter 1", "qty": 1, "amt": 150700}, {"name": "NELT 문법 실전 모의고사 LEVEL 2", "qty": 5, "amt": 58500}, {"name": "Phonics Show 2", "qty": 4, "amt": 46800}, {"name": "(2ED) Subject Link Starter 2", "qty": 1, "amt": 43200}, {"name": "수능유형 PICK 듣기 (2022 개정)", "qty": 1, "amt": 42750}, {"name": "Grammar Effect 3", "qty": 1, "amt": 37800}, {"name": "Read It! 50 - 1", "qty": 1, "amt": 35500}, {"name": "수능만만 기본 영어듣기 20회 (2022 개정)", "qty": 1, "amt": 34600}, {"name": "열중 16강 문법 LEVEL 2 (2019 개정)", "qty": 2, "amt": 33600}]}, "2026-05-11": {"label": "05/11~05/17", "items": [{"name": "Read It! 100 - 2", "qty": 6, "amt": 192000}, {"name": "능률VOCA 수능 고난도 (2025 개정)", "qty": 1, "amt": 149500}, {"name": "Reading Sketch Up 2 Class Pack", "qty": 1, "amt": 89550}, {"name": "초등 Grammar Inside 4", "qty": 6, "amt": 72700}, {"name": "Write It! Beginner 1", "qty": 1, "amt": 54900}, {"name": "능률 VOCA 중등 숙어 (2025 개정)", "qty": 2, "amt": 40500}, {"name": "문마중 Level 1 (2025 개정)", "qty": 1, "amt": 36000}, {"name": "Come On, Phonics 1 WB", "qty": 2, "amt": 34200}, {"name": "Reading Sense 3", "qty": 1, "amt": 25700}, {"name": "Speaking Stage 1: Conversations and Short Speeches", "qty": 1, "amt": 16900}]}, "2026-05-04": {"label": "05/04~05/10", "items": [{"name": "영어 구구단 패턴노트", "qty": 1, "amt": 7200000}, {"name": "초등 Grammar Inside 1", "qty": 1, "amt": 122400}, {"name": "문마중 Level 3 (2025 개정)", "qty": 3, "amt": 88000}, {"name": "문마중 Level 1 (2025 개정)", "qty": 1, "amt": 80800}, {"name": "Grammar Inside Level 1 (2021 개정)", "qty": 2, "amt": 80100}, {"name": "라랑스 무제노트 (100권)", "qty": 1, "amt": 70000}, {"name": "리딩튜터 주니어 2 (2024 개정)", "qty": 5, "amt": 67500}, {"name": "CT(2-12)(SB)Nour And The 3 Princes", "qty": 3, "amt": 62100}, {"name": "Listening Stage Starter 3 Class Pack", "qty": 1, "amt": 48600}, {"name": "Grammar Effect 3", "qty": 2, "amt": 48200}]}, "2026-04-27": {"label": "04/27~05/03", "items": [{"name": "라랑스 무제노트 (100권)", "qty": 9, "amt": 632500}, {"name": "Radix TOEFL LC - Blue2", "qty": 32, "amt": 489600}, {"name": "라랑스 무제노트 (50권)", "qty": 10, "amt": 350000}, {"name": "(2ED) Subject Link 6", "qty": 7, "amt": 172800}, {"name": "Insight Link Starter 3", "qty": 3, "amt": 139900}, {"name": "(2ED) Subject Link 1 Word Book", "qty": 1, "amt": 101600}, {"name": "Easy Link 5", "qty": 7, "amt": 100800}, {"name": "쇼타임 1-3 / Little Red Riding Hood", "qty": 11, "amt": 89100}, {"name": "The Basic Way2 (2ed)", "qty": 6, "amt": 81000}, {"name": "라랑스 무제노트 (20권)", "qty": 4, "amt": 63500}]}, "2026-04-20": {"label": "04/20~04/26", "items": [{"name": "Easy Link 4", "qty": 1, "amt": 251600}, {"name": "(2ED) Subject Link 4", "qty": 1, "amt": 191700}, {"name": "Insight Link Starter 3", "qty": 1, "amt": 89600}, {"name": "Everyone, Speak! 1", "qty": 2, "amt": 58500}, {"name": "CT(2-11)(SB)Two Brothers And The Swallows", "qty": 1, "amt": 36450}, {"name": "쇼타임 1-4 / The Three Hungry Goats (SET: Work Book 포함)", "qty": 1, "amt": 36450}, {"name": "J&J 창문용 커튼", "qty": 1, "amt": 20500}, {"name": "Read It! 50 - 2", "qty": 1, "amt": 16900}, {"name": "중학 영문법 Link Starter", "qty": 1, "amt": 16000}, {"name": "쇼타임 2-3 / Jack and the Beanstalk (SET: Work Book 포함)", "qty": 1, "amt": 14650}]}, "2026-04-13": {"label": "04/13~04/19", "items": [{"name": "J&J 창문용 커튼", "qty": 20, "amt": 379600}, {"name": "쇼타임 3-1 / The King Has Donkey Ears! (SET: Work Book 포함)", "qty": 6, "amt": 105600}, {"name": "달곰한 Literacy Reading Level 2", "qty": 1, "amt": 41400}, {"name": "Insight Link Starter 3", "qty": 1, "amt": 40100}, {"name": "Grammar Stage Plus 3", "qty": 1, "amt": 37400}, {"name": "Speaking Stage Starter 2: Short Conversations", "qty": 1, "amt": 29300}, {"name": "능률VOCA 수능 필수 (2025 개정)", "qty": 1, "amt": 17800}, {"name": "Reading Sketch Starter 1", "qty": 1, "amt": 16000}, {"name": "Insight Link 6 Wordbook", "qty": 1, "amt": 13300}]}, "2026-04-06": {"label": "04/06~04/12", "items": [{"name": "J&J 창문용 커튼", "qty": 22, "amt": 441000}, {"name": "Grammar Space KIDS 1", "qty": 2, "amt": 209450}, {"name": "Read It! 150 - 3", "qty": 1, "amt": 86400}, {"name": "Come On, Phonics 2 WB", "qty": 2, "amt": 30000}]}, "2026-03-30": {"label": "03/30~04/05", "items": [{"name": "Grammar Stage 1", "qty": 1, "amt": 151200}, {"name": "Reading Sketch 1", "qty": 1, "amt": 118800}, {"name": "쇼타임 1-2 / Goldilocks and the Three Bears", "qty": 11, "amt": 89100}, {"name": "Insight Link Starter 3", "qty": 1, "amt": 51200}, {"name": "Come On, Phonics 4 WB", "qty": 3, "amt": 46600}, {"name": "Come On, Phonics 1 SB", "qty": 2, "amt": 38700}, {"name": "Reading Sketch Up 1", "qty": 1, "amt": 38500}, {"name": "(2ED) Subject Link Starter 3", "qty": 1, "amt": 16900}]}, "2026-03-23": {"label": "03/23~03/29", "items": [{"name": "[온라인 컨설팅] 방과후 영어 개별학습 수업 1:1 맞춤형 컨설팅", "qty": 1, "amt": 140000}, {"name": "Insight Link Starter 1", "qty": 1, "amt": 83700}, {"name": "Come On, Everyone 3 WB", "qty": 1, "amt": 37800}, {"name": "Come On, Phonics 5 WB", "qty": 1, "amt": 31750}, {"name": "Grammar Stage Plus 3", "qty": 1, "amt": 28100}, {"name": "Come On, Everyone 1 SB", "qty": 1, "amt": 16100}, {"name": "(2ED) Subject Link Starter 1", "qty": 1, "amt": 15300}, {"name": "Easy Link 3", "qty": 1, "amt": 12100}]}, "2026-03-16": {"label": "03/16~03/22", "items": [{"name": "달곰한 Sentence Writing 2", "qty": 1, "amt": 180000}, {"name": "Insight Link 2", "qty": 1, "amt": 88100}, {"name": "Easy Link 1", "qty": 1, "amt": 66900}, {"name": "쇼타임 2-10 Rabbit's Halloween", "qty": 1, "amt": 60750}, {"name": "Read It! 100 - 2", "qty": 1, "amt": 43200}, {"name": "Reading Sketch 3 : Word Book", "qty": 1, "amt": 41050}, {"name": "Word Up 800", "qty": 1, "amt": 33700}, {"name": "(2ED) Subject Link Starter 3", "qty": 1, "amt": 16100}, {"name": "Everyone, Speak! Kids 1", "qty": 1, "amt": 16000}, {"name": "(2ED) Subject Link Starter 1", "qty": 1, "amt": 15300}]}, "2026-03-09": {"label": "03/09~03/15", "items": [{"name": "Come On, Phonics 5 WB", "qty": 5, "amt": 222300}, {"name": "Speaking Stage Starter 1: Short Conversations", "qty": 2, "amt": 61200}, {"name": "Come On, Phonics 4 SB", "qty": 1, "amt": 60000}, {"name": "Read It! 30 - 3", "qty": 1, "amt": 43200}, {"name": "쇼타임 2-1 / The Cat with Boots (SET: Work Book 포함)", "qty": 1, "amt": 26800}, {"name": "쇼타임 2-9 / Anansi's Amazing Kids (SET: Work Book 포함)", "qty": 1, "amt": 26800}, {"name": "Speaking Stage Starter 3: Short Conversations", "qty": 1, "amt": 16900}, {"name": "Easy Link 5", "qty": 1, "amt": 16900}, {"name": "Speaking Stage Starter 2: Short Conversations", "qty": 1, "amt": 16900}, {"name": "Speaking Stage 1: Conversations and Short Speeches", "qty": 1, "amt": 16900}]}, "2026-03-02": {"label": "03/02~03/08", "items": [{"name": "Speaking Stage 2: Conversations and Short Speeches", "qty": 10, "amt": 201600}, {"name": "[온라인 컨설팅] 방과후 영어 개별학습 수업 1:1 맞춤형 컨설팅", "qty": 1, "amt": 140000}, {"name": "Easy Link 4", "qty": 8, "amt": 110400}, {"name": "쇼타임 1-1 / Mary`s Little Lamb", "qty": 10, "amt": 81000}, {"name": "Easy Link Starter 3", "qty": 1, "amt": 69300}, {"name": "Come On, Phonics 2 WB", "qty": 1, "amt": 51300}, {"name": "Phonics Code 2: Student Book", "qty": 1, "amt": 43200}, {"name": "CT(3-1)(SB)Aladdin", "qty": 3, "amt": 41300}, {"name": "중학 영문법 Link Level 3", "qty": 1, "amt": 38700}, {"name": "Everyone, Speak! Kids 1", "qty": 2, "amt": 32000}]}, "2026-02-23": {"label": "02/23~03/01", "items": [{"name": "Speaking Stage Starter 1: Short Conversations", "qty": 15, "amt": 216000}, {"name": "Insight Link Starter 2", "qty": 1, "amt": 99000}, {"name": "Easy Link 1", "qty": 1, "amt": 81900}, {"name": "(2ED) Subject Link Starter 3", "qty": 1, "amt": 43200}, {"name": "Reading Sketch Starter 3", "qty": 1, "amt": 38700}, {"name": "Come On, Phonics 3 WB", "qty": 1, "amt": 31500}, {"name": "Insight Link 2 Tests", "qty": 1, "amt": 30700}, {"name": "Insight Link 1 Tests", "qty": 1, "amt": 27900}, {"name": "CT(1-7)(Mp3 Pack)The Magic Cooking Pot", "qty": 1, "amt": 27700}, {"name": "Word Up 400", "qty": 1, "amt": 10300}]}, "2026-02-16": {"label": "02/16~02/22", "items": [{"name": "Easy Link 5", "qty": 5, "amt": 547200}, {"name": "Come On, Phonics 1 WB", "qty": 1, "amt": 267200}, {"name": "Read It! 30 - 2", "qty": 1, "amt": 230400}, {"name": "Everyone, Speak! Beginner 1", "qty": 1, "amt": 78900}]}, "2026-02-09": {"label": "02/09~02/15", "items": [{"name": "Read It! 100 - 3", "qty": 1, "amt": 108900}, {"name": "Phonics Code 5: Workbook", "qty": 1, "amt": 99000}, {"name": "Easy Link 5 Tests", "qty": 1, "amt": 79900}, {"name": "혼강 패키지", "qty": 1, "amt": 50000}, {"name": "쇼타임 2-1 / The Cat with Boots", "qty": 1, "amt": 36450}, {"name": "Come On, Everyone 1 WB", "qty": 1, "amt": 23200}, {"name": "Easy Link 6", "qty": 1, "amt": 16900}]}, "2026-02-02": {"label": "02/02~02/08", "items": [{"name": "Come On, Phonics 3 WB", "qty": 3, "amt": 411300}, {"name": "Insight Link 1", "qty": 1, "amt": 112500}, {"name": "Read It! 150 - 1", "qty": 8, "amt": 107400}, {"name": "Grammar Stage 1", "qty": 1, "amt": 54000}, {"name": "Listening Stage Starter 1", "qty": 1, "amt": 45000}, {"name": "Reading Sponge 2", "qty": 1, "amt": 15100}]}, "2026-01-26": {"label": "01/26~02/01", "items": [{"name": "[온라인 컨설팅] 방과후 영어 개별학습 수업 1:1 맞춤형 컨설팅", "qty": 2, "amt": 280000}, {"name": "Reading Sketch Starter 3", "qty": 2, "amt": 162000}, {"name": "달곰한 Sentence Writing 3", "qty": 2, "amt": 54000}, {"name": "요즘 초등 영단어 2", "qty": 4, "amt": 54000}, {"name": "Come On, Phonics 5 WB", "qty": 2, "amt": 45000}, {"name": "Grammar Mango 불규칙동사 Full Set (A,B,C)", "qty": 1, "amt": 40500}, {"name": "Grammar Space Beginner 3", "qty": 2, "amt": 38200}, {"name": "쇼타임 2-2 / The Pied Piper of Hamelin", "qty": 5, "amt": 33100}, {"name": "Read It! 50 - 1", "qty": 1, "amt": 16900}, {"name": "Read It! 80 - 3", "qty": 1, "amt": 16100}]}, "2026-01-19": {"label": "01/19~01/25", "items": [{"name": "Grammar Space KIDS 3", "qty": 5, "amt": 182700}, {"name": "Come On, Phonics 5 SB", "qty": 1, "amt": 160400}, {"name": "Reading Clue 1", "qty": 1, "amt": 115200}, {"name": "(2ED) Subject Link 3", "qty": 6, "amt": 81200}, {"name": "Come On, Phonics 2 SB", "qty": 3, "amt": 35900}, {"name": "Easy Link 6", "qty": 1, "amt": 16100}]}, "2026-01-12": {"label": "01/12~01/18", "items": [{"name": "Easy Link Starter 3", "qty": 1, "amt": 43200}, {"name": "Oxford Discover (2ED) 4 Class Audio CD", "qty": 1, "amt": 39600}, {"name": "Come On, Phonics 1 WB", "qty": 2, "amt": 31600}, {"name": "(2ED) Subject Link Starter 3", "qty": 1, "amt": 29300}, {"name": "Grammar Ten 기초 2 Word book", "qty": 1, "amt": 200}, {"name": "Listening Stage 2 Word Book", "qty": 1, "amt": 50}]}, "2026-01-05": {"label": "01/05~01/11", "items": [{"name": "Speaking Stage Plus 1: Speeches", "qty": 1, "amt": 100800}, {"name": "Easy Link 3", "qty": 6, "amt": 81600}, {"name": "Easy Link 5", "qty": 1, "amt": 76700}, {"name": "CT(1-4)(SB)Rumplestiltskin", "qty": 4, "amt": 59850}, {"name": "Grammar Stage 1", "qty": 1, "amt": 56700}, {"name": "Subject Link 9", "qty": 1, "amt": 53500}, {"name": "쇼타임 2-1 / The Cat with Boots", "qty": 6, "amt": 48600}, {"name": "Phonics Show Workbook 3", "qty": 3, "amt": 36900}, {"name": "Word Up 400", "qty": 1, "amt": 29500}, {"name": "Dolphins 4 (SB)Where People Live", "qty": 1, "amt": 23400}]}, "2025-12-29": {"label": "12/29~01/04", "items": [{"name": "Insight Link 3", "qty": 2, "amt": 113400}, {"name": "라랑스 무제노트 (100권)", "qty": 1, "amt": 70000}, {"name": "Grammar Space KIDS 1", "qty": 2, "amt": 53250}, {"name": "Phonics Show Workbook 3", "qty": 1, "amt": 18700}]}};
+(function(){
+  const sel=document.getElementById('wkSel');
+  const list=document.getElementById('bookList');
+  const tagEl=document.getElementById('bestTag');
+  if(!sel||!list) return;
+  const weeks=Object.keys(BEST_TOP10).sort().reverse().slice(0,12);
+  function fmtN(n){return n.toLocaleString('ko-KR');}
+  function render(key){
+    const wk=BEST_TOP10[key];
+    tagEl.textContent=wk.label;
+    const items=wk.items||[];
+    if(!items.length){list.innerHTML='<div class="book-empty">해당 주차 교재 판매 없음</div>';return;}
+    const max=items[0].amt;
+    list.innerHTML=items.map((b,i)=>{
+      const rc=i===0?'r1':i===1?'r2':i===2?'r3':'rx';
+      const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+      return '<div class="book"><div class="book-rank '+rc+'">'+medal+'</div>'+
+        '<div class="book-info"><div class="book-name">'+b.name+'</div>'+
+        '<div class="book-meta">'+b.qty+'권 · 평균 '+fmtN(Math.round(b.amt/b.qty))+'원</div>'+
+        '<div class="book-bar" style="width:'+(b.amt/max*100)+'%"></div></div>'+
+        '<div class="book-amt">'+fmtN(b.amt)+'</div></div>';
+    }).join('');
+  }
+  // 기본: 교재 5건 이상인 최근 주
+  let defIdx=weeks.findIndex(k=>(BEST_TOP10[k].items||[]).length>=5);
+  if(defIdx<0) defIdx=0;
+  weeks.forEach((key,i)=>{
+    const b=document.createElement('button');
+    b.className='wk-btn'+(i===defIdx?' on':'');
+    b.textContent=BEST_TOP10[key].label.split('~')[0];
+    b.onclick=()=>{document.querySelectorAll('.wk-btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');render(key);};
+    sel.appendChild(b);
+  });
+  if(weeks.length) render(weeks[defIdx]);
+})();
+
+</script>
+</body>
+</html>

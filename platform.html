@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<!-- saved from url=(0160)file:///C:/Users/lkj0162/Downloads/%ED%94%8C%EB%9E%AB%ED%8F%BC%ED%8C%8C%ED%8A%B8_%EC%A3%BC%EA%B0%84%EB%A7%A4%EC%B6%9C%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C_1.html -->
+<html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>플랫폼파트 주간 매출 대시보드</title>
+<script src="./플랫폼파트 주간 매출 대시보드_files/chart.umd.min.js.다운로드"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap');
+:root{
+  --bg:#f5f6f8;--s1:#ffffff;--s2:#eef0f4;--s3:#e7eaf0;--s4:#dfe3ec;
+  --bd:#e2e5ec;--bd2:#d4d8e2;
+  --acc:#5b6ef5;--acc2:#a78bfa;--acc3:#38bdf8;
+  --gr:#34d399;--rd:#f87171;--yw:#fbbf24;--or:#fb923c;
+  --tx:#1a1f2e;--tx2:#5b6373;--tx3:#9aa1b0;--tx4:#c3c8d4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding:20px 24px}
+
+/* ── 헤더 ── */
+.hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--bd)}
+.hd h1{font-size:20px;font-weight:700;letter-spacing:-.4px;color:#1a1f2e}
+.hd .sub{font-size:11.5px;color:var(--tx2);margin-top:3px}
+.badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--s2);border:1px solid var(--bd);color:var(--tx2);white-space:nowrap}
+.badge span{font-weight:600}
+.badge .g{color:var(--gr)}.badge .y{color:var(--yw)}.badge .a{color:var(--acc)}
+
+/* ── 탭 ── */
+.tabs{display:flex;gap:2px;background:var(--s2);border-radius:10px;padding:4px;margin-bottom:18px;width:fit-content}
+.tab{padding:7px 18px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--tx2);cursor:pointer;transition:.15s;white-space:nowrap}
+.tab.on{background:var(--s3);color:#1a1f2e;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tab:hover:not(.on){color:var(--tx)}
+
+/* ── KPI ── */
+.kpi4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:15px 17px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi.ac::before{background:var(--acc)}.kpi.gr::before{background:var(--gr)}
+.kpi.yw::before{background:var(--yw)}.kpi.rd::before{background:var(--rd)}
+.kpi.pp::before{background:var(--acc2)}.kpi.or::before{background:var(--or)}
+.kpi.cy::before{background:var(--acc3)}
+.kl{font-size:10px;color:var(--tx2);font-weight:500;letter-spacing:.3px;margin-bottom:6px;text-transform:uppercase}
+.kv{font-size:22px;font-weight:700;letter-spacing:-1px;color:#1a1f2e;line-height:1}
+.kv .u{font-size:12px;font-weight:400;color:var(--tx2);margin-left:2px}
+.ks{font-size:11px;color:var(--tx2);margin-top:6px}
+.ks .up{color:var(--gr)}.ks .dn{color:var(--rd)}.ks .yw{color:var(--yw)}
+
+/* ── 그리드 ── */
+.r2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:14px}
+.r2e{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:17px}
+.ctitle{font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:13px;display:flex;align-items:center;gap:7px}
+.ctitle .dot{width:6px;height:6px;border-radius:50%;background:var(--acc);flex-shrink:0}
+.ctitle .dot.gr{background:var(--gr)}.ctitle .dot.yw{background:var(--yw)}
+.ctitle .dot.pp{background:var(--acc2)}.ctitle .dot.or{background:var(--or)}
+.ctitle .dot.cy{background:var(--acc3)}.ctitle .dot.rd{background:var(--rd)}
+.chart-wrap{position:relative}
+
+/* ── 진척 섹션 (계획 대비) ── */
+.progress-section{margin-bottom:14px}
+.ps-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ps-title{font-size:13px;font-weight:700;color:#1a1f2e}
+.ps-sub{font-size:11px;color:var(--tx2)}
+.ps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.ps-card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:13px 15px}
+.ps-label{font-size:10px;color:var(--tx2);font-weight:500;text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
+.ps-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.ps-name{font-size:11.5px;color:var(--tx)}
+.ps-val{font-size:12px;font-weight:600;color:#1a1f2e}
+.progress-bar{background:var(--s3);border-radius:4px;height:6px;overflow:hidden;margin:5px 0 3px}
+.pb-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.ps-pct{font-size:11px;font-weight:600}
+
+/* ── 월별 진척 테이블 ── */
+.prog-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.prog-table th{background:var(--s2);color:var(--tx2);padding:7px 10px;text-align:center;font-weight:500;border-bottom:1px solid var(--bd);white-space:nowrap;font-size:11px}
+.prog-table th.l{text-align:left}
+.prog-table td{padding:6px 10px;border-bottom:1px solid rgba(0,0,0,.08);text-align:center;vertical-align:middle}
+.prog-table td.l{text-align:left}
+.prog-table tr:hover td{background:rgba(91,110,245,.04)}
+.prog-table tr.act-row td{background:rgba(52,211,153,.04)}
+.prog-table tr.sum-row td{background:var(--s2);font-weight:600;border-top:1px solid var(--bd2)}
+.prog-table tr.plan-row td{opacity:.6}
+
+/* ── 누적 진척 게이지 ── */
+.gauge-big{text-align:center;padding:6px 0 12px}
+.gauge-num{font-size:38px;font-weight:700;color:#1a1f2e;letter-spacing:-2px;line-height:1}
+.gauge-num .gu{font-size:16px;color:var(--tx2);font-weight:400}
+.gauge-sub{font-size:11px;color:var(--tx2);margin-top:6px}
+.prog-track{background:var(--s3);border-radius:6px;height:10px;margin:10px 0 5px;overflow:hidden;position:relative}
+.prog-fill{height:100%;border-radius:6px;transition:width .7s ease}
+.prog-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--tx3)}
+.milestone{position:absolute;top:0;height:100%;width:2px;background:rgba(255,255,255,.25)}
+
+/* ── 제품별 세그먼트 바 ── */
+.seg-bar{display:flex;height:20px;border-radius:6px;overflow:hidden;margin:8px 0}
+.seg-part{height:100%;transition:.3s;position:relative}
+.seg-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.seg-li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx2)}
+.seg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* ── 주간 입력 ── */
+.inp-section{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:17px;margin-bottom:14px}
+.inp-title{font-size:13px;font-weight:600;color:#1a1f2e;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.inp-badge{font-size:10.5px;background:rgba(91,110,245,.2);border:1px solid rgba(91,110,245,.3);color:var(--acc);border-radius:6px;padding:2px 8px}
+.ig3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.ig6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+.ig-group{display:flex;flex-direction:column;gap:4px}
+.ig-label{font-size:10.5px;color:var(--tx2);font-weight:500}
+.ig-note{font-size:9.5px;color:var(--tx3);margin-top:2px}
+.inp{background:var(--s2);border:1px solid var(--bd);border-radius:7px;color:var(--tx);font-size:12.5px;padding:7px 10px;width:100%;transition:.15s;font-family:inherit}
+.inp:focus{outline:none;border-color:var(--acc);background:var(--s3)}
+.inp::placeholder{color:var(--tx3)}
+.inp-total-row{background:rgba(91,110,245,.08);border:1px solid rgba(91,110,245,.2);border-radius:8px;padding:10px 14px;margin:8px 0 12px;display:flex;align-items:center;justify-content:space-between}
+.inp-total-lbl{font-size:11.5px;color:var(--tx2)}
+.inp-total-val{font-size:18px;font-weight:700;color:var(--acc)}
+.btn-row{display:flex;gap:8px;justify-content:flex-end}
+.btn{padding:8px 20px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:.15s}
+.btn-p{background:var(--acc);color:#1a1f2e}.btn-p:hover{background:#6b7ef8}
+.btn-g{background:transparent;border:1px solid var(--bd);color:var(--tx2)}.btn-g:hover{border-color:var(--bd2);color:var(--tx)}
+
+/* ── 주간 테이블 ── */
+.wk-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.wk-table th{background:var(--s2);color:var(--tx2);padding:8px 9px;text-align:center;font-weight:500;border-bottom:1px solid var(--bd);white-space:nowrap;font-size:11px}
+.wk-table td{padding:7px 9px;border-bottom:1px solid rgba(0,0,0,.08);text-align:center}
+.wk-table tr:hover td{background:var(--s2)}
+.wk-table tr.cur td{background:rgba(91,110,245,.07)}
+.wk-table tr.cur td:first-child{border-left:2px solid var(--acc)}
+.wtag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;white-space:nowrap}
+.tg-ac{background:rgba(91,110,245,.18);color:var(--acc)}.tg-gr{background:rgba(52,211,153,.15);color:var(--gr)}
+.tg-yw{background:rgba(251,191,36,.15);color:var(--yw)}.tg-bd{background:var(--s3);color:var(--tx2)}
+.empty{text-align:center;padding:24px;color:var(--tx3);font-size:12px}
+.del-btn{cursor:pointer;color:var(--rd);font-size:10px;margin-left:4px;opacity:.7}
+.del-btn:hover{opacity:1}
+
+/* ── 공통 ── */
+.divider{border:none;border-top:1px solid var(--bd);margin:12px 0}
+select.inp{cursor:pointer}
+
+/* ===== 사업 전환 네비게이션 (공통) ===== */
+.biz-nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(0,0,0,.07);
+  padding:11px 24px;margin:-20px -24px 18px;flex-wrap:wrap}
+.biz-nav .bn-brand{font-size:12.5px;font-weight:700;color:#e8edf6;margin-right:6px;letter-spacing:-.3px;white-space:nowrap}
+.biz-nav .bn-brand .bn-dim{color:#6b7280;font-weight:500;margin-left:4px}
+.biz-nav a.bn-link{font-size:12.5px;font-weight:600;color:#9aa3b5;text-decoration:none;
+  padding:7px 14px;border-radius:8px;border:1px solid transparent;transition:.15s;font-family:inherit;white-space:nowrap}
+.biz-nav a.bn-link:hover{color:#1a1f2e;background:rgba(0,0,0,.05)}
+.biz-nav a.bn-link.on{color:#fff;background:#5b6ef5;border-color:#5b6ef5}
+.biz-nav a.bn-link.summary{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.1)}
+.biz-nav a.bn-link.summary.on{background:#2dd4bf;border-color:#2dd4bf;color:#06281f}
+@media(max-width:640px){.biz-nav{padding:9px 14px;margin:-20px -14px 14px;gap:5px}
+  .biz-nav .bn-brand{width:100%;margin-bottom:4px}
+  .biz-nav a.bn-link{padding:6px 11px;font-size:11.5px}}
+</style>
+</head>
+<body>
+
+
+<div class="biz-nav">
+  <span class="bn-brand">매출 대시보드<span class="bn-dim">2026</span></span>
+  <a class="bn-link summary" href="index.html">📊 전체 요약</a>
+  <a class="bn-link" href="jasamol.html">자사몰</a>
+  <a class="bn-link  on" href="platform.html">플랫폼파트</a>
+  <a class="bn-link" href="julab.html">주랩</a>
+</div>
+
+<div class="hd">
+  <div>
+    <h1>📊 플랫폼파트 | 주간 매출 대시보드</h1>
+    <div class="sub">디지털채널팀 플랫폼파트 · 재무매출 기준 (Tutor/NELT 안분 + 교재류 당월) · 단위: 천원</div>
+  </div>
+  <div class="badges">
+    <div class="badge">기준일 <span class="a" id="b-today">2026.06.23</span></div>
+    <div class="badge">26년 누계 <span class="g" id="b-ytd">417,340천원</span></div>
+    <div class="badge">2Q전망 달성 <span class="y" id="b-ach">54.2%</span></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab" onclick="sw(&#39;progress&#39;)">📈 계획 대비 진척</div>
+  <div class="tab" onclick="sw(&#39;monthly&#39;)">📅 월별 현황</div>
+  <div class="tab" onclick="sw(&#39;weekly&#39;)">✏️ 주간 입력·현황</div>
+  <div class="tab" onclick="sw(&#39;product&#39;)">🗂 제품별 분석</div>
+  <div class="tab on" onclick="sw(&#39;yoy&#39;)">📊 전년 비교</div>
+</div>
+
+<!-- ══ 계획 대비 진척 ══ -->
+<div class="view" id="v-progress" style="display: none;">
+  <!-- 연간 누적 진척 게이지 -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="ctitle"><span class="dot gr"></span>연간 진척 현황 — 26년 계획 대비 실적 (1~6월 누계)</div>
+    <div class="r2e" style="margin-bottom:0">
+      <div>
+        <div class="gauge-big">
+          <div class="gauge-num" id="g-plan-ach" style="color: var(--gr);">101.3<span class="gu">%</span></div>
+          <div class="gauge-sub">연간 계획 대비 (1~6월)</div>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="g-plan-bar" style="width: 44.7494%; background: var(--gr);"></div>
+          <div class="milestone" id="g-milestone" style="left:50%"></div>
+        </div>
+        <div class="prog-labels">
+          <span>0</span>
+          <span id="g-plan-mid" style="color:var(--tx3)">상반기계획 411,803천</span>
+          <span id="g-plan-tgt">연간계획 932,617천</span>
+        </div>
+        <div class="divider"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px">
+          <div>· 연간 계획: <span style="color:#1a1f2e" id="p-plan-annual">932,617천원</span></div>
+          <div>· 2Q 전망: <span style="color:#1a1f2e" id="p-q2-annual">770,248천원</span></div>
+          <div>· 1~6월 실적: <span style="color:var(--gr)" id="p-act-sum">417,340천원</span></div>
+          <div>· 잔여 (7~12월): <span style="color:var(--yw)" id="p-remain">352,908천원</span></div>
+          <div>· 계획 상반기분: <span style="color:var(--tx2)" id="p-plan-h1">411,803천원</span></div>
+          <div>· 계획 달성률: <span id="p-plan-rate"><span style="color:var(--gr);font-weight:700">101.3%</span></span></div>
+        </div>
+      </div>
+      <div>
+        <!-- 제품별 세그먼트 진척 -->
+        <div style="font-size:11px;color:var(--tx2);margin-bottom:10px">제품별 구성 (26년 1~6월 실적)</div>
+        <div class="seg-bar" id="seg-bar-act"><div class="seg-part" style="width:81.4%;background:#5b6ef5" title="Tutor: 339,511천원"></div><div class="seg-part" style="width:6.2%;background:#38bdf8" title="NELT: 25,859천원"></div><div class="seg-part" style="width:1.6%;background:#f87171" title="격간지: 6,565천원"></div><div class="seg-part" style="width:6.8%;background:#34d399" title="러닝북: 28,189천원"></div><div class="seg-part" style="width:0.9%;background:#fbbf24" title="방학특강: 3,632천원"></div><div class="seg-part" style="width:3.3%;background:#a78bfa" title="교재: 13,584천원"></div></div>
+        <div class="seg-legend" id="seg-legend"><div class="seg-li"><div class="seg-dot" style="background:#5b6ef5"></div>Tutor 81%</div><div class="seg-li"><div class="seg-dot" style="background:#38bdf8"></div>NELT 6%</div><div class="seg-li"><div class="seg-dot" style="background:#f87171"></div>격간지 2%</div><div class="seg-li"><div class="seg-dot" style="background:#34d399"></div>러닝북 7%</div><div class="seg-li"><div class="seg-dot" style="background:#fbbf24"></div>방학특강 1%</div><div class="seg-li"><div class="seg-dot" style="background:#a78bfa"></div>교재 3%</div></div>
+        <div class="divider"></div>
+        <div style="font-size:11px;color:var(--tx2);margin-bottom:8px">제품별 구성 (26년 계획 상반기)</div>
+        <div class="seg-bar" id="seg-bar-plan"><div class="seg-part" style="width:83.3%;background:#5b6ef5" title="Tutor: 343,198천원"></div><div class="seg-part" style="width:5.6%;background:#38bdf8" title="NELT: 23,177천원"></div><div class="seg-part" style="width:1.2%;background:#f87171" title="격간지: 4,777천원"></div><div class="seg-part" style="width:6.8%;background:#34d399" title="러닝북: 28,080천원"></div><div class="seg-part" style="width:3.1%;background:#a78bfa" title="교재: 12,570천원"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 월별 계획 대비 테이블 -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="ctitle"><span class="dot yw"></span>월별 계획 vs 2Q전망 vs 실적 비교표</div>
+    <table class="prog-table" id="prog-main-table"><thead><tr><th class="l">구분</th><th>1월</th><th>2월</th><th>3월</th><th>4월</th><th>5월</th><th>6월</th><th>7월</th><th>8월</th><th>9월</th><th>10월</th><th>11월</th><th>12월</th><th>연간합계</th></tr></thead><tbody><tr class="plan-row"><td class="l" style="color:var(--tx3)">계획</td>
+    <td style="color:var(--tx3)">72,428</td><td style="color:var(--tx3)">67,670</td><td style="color:var(--tx3)">67,787</td><td style="color:var(--tx3)">65,216</td><td style="color:var(--tx3)">65,230</td><td style="color:var(--tx3)">73,472</td><td style="color:var(--tx3)">100,156</td><td style="color:var(--tx3)">81,151</td><td style="color:var(--tx3)">70,963</td><td style="color:var(--tx3)">69,977</td><td style="color:var(--tx3)">94,862</td><td style="color:var(--tx3)">103,705</td><td style="color:var(--tx3)">932,617</td></tr><tr class="plan-row"><td class="l" style="color:var(--yw)">2Q전망</td>
+    <td style="color:var(--yw)">79,231</td><td style="color:var(--yw)">70,304</td><td style="color:var(--yw)">68,990</td><td style="color:var(--yw)">66,541</td><td style="color:var(--yw)">64,243</td><td style="color:var(--yw)">63,955</td><td style="color:var(--yw)">71,438</td><td style="color:var(--yw)">64,803</td><td style="color:var(--yw)">57,943</td><td style="color:var(--yw)">56,204</td><td style="color:var(--yw)">51,819</td><td style="color:var(--yw)">54,777</td><td style="color:var(--yw)">770,248</td></tr><tr class="act-row"><td class="l" style="color:var(--gr);font-weight:700">실 적</td>
+    <td style="color:var(--gr);font-weight:700">81,818</td><td style="color:var(--gr);font-weight:700">70,304</td><td style="color:var(--gr);font-weight:700">68,990</td><td style="color:var(--gr);font-weight:700">67,450</td><td style="color:var(--gr);font-weight:700">64,379</td><td style="color:var(--gr);font-weight:700">64,400</td><td style="color:var(--tx3);font-weight:400">-</td><td style="color:var(--tx3);font-weight:400">-</td><td style="color:var(--tx3);font-weight:400">-</td><td style="color:var(--tx3);font-weight:400">-</td><td style="color:var(--tx3);font-weight:400">-</td><td style="color:var(--tx3);font-weight:400">-</td><td style="color:var(--gr);font-weight:700">417,340</td></tr><tr><td class="l" style="color:var(--tx2)">달성률(계획)</td>
+    <td style="color:var(--gr);font-weight:600">113.0%</td><td style="color:var(--gr);font-weight:600">103.9%</td><td style="color:var(--gr);font-weight:600">101.8%</td><td style="color:var(--gr);font-weight:600">103.4%</td><td style="color:var(--yw);font-weight:600">98.7%</td><td style="color:var(--or);font-weight:600">87.7%</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--gr);font-weight:700">101.3%</td></tr><tr><td class="l" style="color:var(--tx2)">달성률(전망)</td>
+    <td style="color:var(--gr);font-weight:600">103.3%</td><td style="color:var(--gr);font-weight:600">100.0%</td><td style="color:var(--gr);font-weight:600">100.0%</td><td style="color:var(--gr);font-weight:600">101.4%</td><td style="color:var(--gr);font-weight:600">100.2%</td><td style="color:var(--gr);font-weight:600">100.7%</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--rd);font-weight:700">54.2%</td></tr><tr><td class="l" style="color:var(--tx2)">계획대비 증감</td>
+    <td style="color:var(--gr)">+9,390</td><td style="color:var(--gr)">+2,634</td><td style="color:var(--gr)">+1,203</td><td style="color:var(--gr)">+2,234</td><td style="color:var(--rd)">-851</td><td style="color:var(--rd)">-9,072</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td style="color:var(--gr)">
+    +5,538</td></tr></tbody></table>
+  </div>
+
+  <!-- 제품별 계획 대비 카드 -->
+  <div class="ps-grid" id="ps-cards"><div class="ps-card">
+      <div class="ps-label" style="color:#5b6ef5">Tutor (안분)</div>
+      <div class="ps-row"><span class="ps-name">실적 합계</span><span class="ps-val" style="color:#5b6ef5">339,511</span></div>
+      <div class="ps-row"><span class="ps-name">계획 합계 (상반기)</span><span style="font-size:11px;color:var(--tx2)">343,198</span></div>
+      <div class="progress-bar"><div class="pb-fill" style="width:99%;background:#5b6ef5"></div></div>
+      <div class="ps-row" style="margin-top:2px">
+        <span class="ps-pct" style="color:var(--yw)">98.9%</span>
+        <span style="font-size:10.5px;color:var(--tx2)">-3,687 차이</span>
+      </div>
+    </div><div class="ps-card">
+      <div class="ps-label" style="color:#38bdf8">NELT (안분)</div>
+      <div class="ps-row"><span class="ps-name">실적 합계</span><span class="ps-val" style="color:#38bdf8">25,859</span></div>
+      <div class="ps-row"><span class="ps-name">계획 합계 (상반기)</span><span style="font-size:11px;color:var(--tx2)">23,177</span></div>
+      <div class="progress-bar"><div class="pb-fill" style="width:100%;background:#38bdf8"></div></div>
+      <div class="ps-row" style="margin-top:2px">
+        <span class="ps-pct" style="color:var(--gr)">111.6%</span>
+        <span style="font-size:10.5px;color:var(--tx2)">2,682 차이</span>
+      </div>
+    </div><div class="ps-card">
+      <div class="ps-label" style="color:#f87171">격간지</div>
+      <div class="ps-row"><span class="ps-name">실적 합계</span><span class="ps-val" style="color:#f87171">6,565</span></div>
+      <div class="ps-row"><span class="ps-name">계획 합계 (상반기)</span><span style="font-size:11px;color:var(--tx2)">4,777</span></div>
+      <div class="progress-bar"><div class="pb-fill" style="width:100%;background:#f87171"></div></div>
+      <div class="ps-row" style="margin-top:2px">
+        <span class="ps-pct" style="color:var(--gr)">137.4%</span>
+        <span style="font-size:10.5px;color:var(--tx2)">1,788 차이</span>
+      </div>
+    </div><div class="ps-card">
+      <div class="ps-label" style="color:#34d399">러닝북</div>
+      <div class="ps-row"><span class="ps-name">실적 합계</span><span class="ps-val" style="color:#34d399">28,189</span></div>
+      <div class="ps-row"><span class="ps-name">계획 합계 (상반기)</span><span style="font-size:11px;color:var(--tx2)">28,080</span></div>
+      <div class="progress-bar"><div class="pb-fill" style="width:100%;background:#34d399"></div></div>
+      <div class="ps-row" style="margin-top:2px">
+        <span class="ps-pct" style="color:var(--gr)">100.4%</span>
+        <span style="font-size:10.5px;color:var(--tx2)">109 차이</span>
+      </div>
+    </div><div class="ps-card">
+      <div class="ps-label" style="color:#fbbf24">방학특강패키지</div>
+      <div class="ps-row"><span class="ps-name">실적 합계</span><span class="ps-val" style="color:#fbbf24">3,632</span></div>
+      <div class="ps-row"><span class="ps-name">계획 합계 (상반기)</span><span style="font-size:11px;color:var(--tx2)">-</span></div>
+      <div class="progress-bar"><div class="pb-fill" style="width:0%;background:#fbbf24"></div></div>
+      <div class="ps-row" style="margin-top:2px">
+        <span class="ps-pct" style="color:var(--tx3)">데이터 없음</span>
+        <span style="font-size:10.5px;color:var(--tx2)">3,632 차이</span>
+      </div>
+    </div></div>
+</div>
+
+<!-- ══ 월별 현황 ══ -->
+<div class="view" id="v-monthly" style="display: none;">
+  <div class="kpi4" id="kpi-mo">
+    <div class="kpi ac"><div class="kl">6월 재무매출</div><div class="kv">64,400<span class="u">천원</span></div>
+      <div class="ks">전월대비 <span class="up">+21천원</span></div></div>
+    <div class="kpi gr"><div class="kl">26년 누계 (1~6월)</div><div class="kv">417,340<span class="u">천원</span></div>
+      <div class="ks">전망 대비 <span class="yw">54.2%</span></div></div>
+    <div class="kpi yw"><div class="kl">2Q전망 연간</div><div class="kv">770,248<span class="u">천원</span></div>
+      <div class="ks">잔여 <span class="yw">352,908천원</span></div></div>
+    <div class="kpi cy"><div class="kl">누계 결제건수</div><div class="kv">4,770<span class="u">건</span></div>
+      <div class="ks">6월 242건</div></div></div>
+  <div class="r2">
+    <div class="card">
+      <div class="ctitle"><span class="dot"></span>월별 재무매출 추이 (실적 vs 2Q전망 vs 계획)</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="c-mo-trend" width="1043" height="200" style="display: block; box-sizing: border-box; height: 200px; width: 1043px;"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="dot gr"></span>월별 판매 건수</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="c-mo-cnt" width="734" height="200" style="display: block; box-sizing: border-box; height: 200px; width: 734px;"></canvas></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="ctitle"><span class="dot yw"></span>월별 상세 현황</div>
+    <table class="prog-table" id="mo-detail-table"><thead><tr><th class="l">월</th><th>계획</th><th>2Q전망</th><th>실 적</th><th>달성률(계획)</th><th>달성률(전망)</th><th>전월대비</th><th>결제건수</th></tr></thead><tbody><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">1월</td>
+      <td style="color:var(--tx3)">72,428</td>
+      <td style="color:var(--yw)">79,231</td>
+      <td style="color:#1a1f2e;font-weight:600">81,818</td>
+      <td style="color:var(--gr);">113.0%</td>
+      <td style="color:var(--gr);">103.3%</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--acc3)">1478건</td>
+    </tr><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">2월</td>
+      <td style="color:var(--tx3)">67,670</td>
+      <td style="color:var(--yw)">70,304</td>
+      <td style="color:#1a1f2e;font-weight:600">70,304</td>
+      <td style="color:var(--gr);">103.9%</td>
+      <td style="color:var(--gr);">100.0%</td>
+      <td style="color:var(--rd)">-11,514</td>
+      <td style="color:var(--acc3)">1555건</td>
+    </tr><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">3월</td>
+      <td style="color:var(--tx3)">67,787</td>
+      <td style="color:var(--yw)">68,990</td>
+      <td style="color:#1a1f2e;font-weight:600">68,990</td>
+      <td style="color:var(--gr);">101.8%</td>
+      <td style="color:var(--gr);">100.0%</td>
+      <td style="color:var(--rd)">-1,314</td>
+      <td style="color:var(--acc3)">701건</td>
+    </tr><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">4월</td>
+      <td style="color:var(--tx3)">65,216</td>
+      <td style="color:var(--yw)">66,541</td>
+      <td style="color:#1a1f2e;font-weight:600">67,450</td>
+      <td style="color:var(--gr);">103.4%</td>
+      <td style="color:var(--gr);">101.4%</td>
+      <td style="color:var(--rd)">-1,540</td>
+      <td style="color:var(--acc3)">382건</td>
+    </tr><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">5월</td>
+      <td style="color:var(--tx3)">65,230</td>
+      <td style="color:var(--yw)">64,243</td>
+      <td style="color:#1a1f2e;font-weight:600">64,379</td>
+      <td style="color:var(--yw);">98.7%</td>
+      <td style="color:var(--gr);">100.2%</td>
+      <td style="color:var(--rd)">-3,071</td>
+      <td style="color:var(--acc3)">412건</td>
+    </tr><tr class="act-row">
+      <td class="l" style="font-weight:700;color:var(--gr)">6월 ★</td>
+      <td style="color:var(--tx3)">73,472</td>
+      <td style="color:var(--yw)">63,955</td>
+      <td style="color:#1a1f2e;font-weight:600">64,400</td>
+      <td style="color:var(--or);">87.7%</td>
+      <td style="color:var(--gr);">100.7%</td>
+      <td style="color:var(--gr)">+21</td>
+      <td style="color:var(--acc3)">242건</td>
+    </tr><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">7월</td>
+      <td style="color:var(--tx3)">100,156</td>
+      <td style="color:var(--yw)">71,438</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--rd)">-64,400</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">8월</td>
+      <td style="color:var(--tx3)">81,151</td>
+      <td style="color:var(--yw)">64,803</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">9월</td>
+      <td style="color:var(--tx3)">70,963</td>
+      <td style="color:var(--yw)">57,943</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">10월</td>
+      <td style="color:var(--tx3)">69,977</td>
+      <td style="color:var(--yw)">56,204</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">11월</td>
+      <td style="color:var(--tx3)">94,862</td>
+      <td style="color:var(--yw)">51,819</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class="">
+      <td class="l" style="font-weight:400;color:var(--tx)">12월</td>
+      <td style="color:var(--tx3)">103,705</td>
+      <td style="color:var(--yw)">54,777</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3);">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class="sum-row"><td class="l">합 계</td><td>932,617</td><td style="color:var(--yw)">770,248</td>
+    <td style="color:var(--gr)">417,340</td>
+    <td style="color:var(--gr)">101.3%</td>
+    <td style="color:var(--rd)">54.2%</td>
+    <td>-</td><td style="color:var(--acc3)">4770건</td></tr></tbody></table>
+  </div>
+</div>
+
+<!-- ══ 주간 입력 ══ -->
+<div class="view" id="v-weekly" style="display: none;">
+  <div class="inp-section">
+    <div class="inp-title">✏️ 주간 매출 입력 <span class="inp-badge">재무매출 기준 (안분 + 당월)</span></div>
+    <div class="ig3">
+      <div class="ig-group"><div class="ig-label">대상 월</div>
+        <select class="inp" id="i-mo">
+          <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+          <option value="4">4월</option><option value="5">5월</option><option value="6" selected="">6월</option>
+          <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+          <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+        </select>
+      </div>
+      <div class="ig-group"><div class="ig-label">주차</div>
+        <select class="inp" id="i-wk">
+          <option value="1">1주차</option><option value="2">2주차</option>
+          <option value="3">3주차</option><option value="4" selected="">4주차</option><option value="5">5주차</option>
+        </select>
+      </div>
+      <div class="ig-group"><div class="ig-label">기준일</div>
+        <input class="inp" type="date" id="i-dt" value="2026-06-27">
+      </div>
+    </div>
+    <div class="ig6">
+      <div class="ig-group"><div class="ig-label">Tutor 안분</div>
+        <input class="inp" type="number" id="i-tutor" placeholder="0" step="0.1" oninput="calcTotal()">
+        <div class="ig-note">구독 1/N 안분</div>
+      </div>
+      <div class="ig-group"><div class="ig-label">NELT 안분</div>
+        <input class="inp" type="number" id="i-nelt" placeholder="0" step="0.1" oninput="calcTotal()">
+        <div class="ig-note">응시권 1/N 안분</div>
+      </div>
+      <div class="ig-group"><div class="ig-label">격간지</div>
+        <input class="inp" type="number" id="i-gj" placeholder="0" step="0.1" oninput="calcTotal()">
+        <div class="ig-note">당월 매출</div>
+      </div>
+      <div class="ig-group"><div class="ig-label">러닝북</div>
+        <input class="inp" type="number" id="i-lb" placeholder="0" step="0.1" oninput="calcTotal()">
+        <div class="ig-note">당월 매출</div>
+      </div>
+      <div class="ig-group"><div class="ig-label">특강패키지</div>
+        <input class="inp" type="number" id="i-tk" placeholder="0" step="0.1" oninput="calcTotal()">
+        <div class="ig-note">당월 매출</div>
+      </div>
+      <div class="ig-group"><div class="ig-label">결제건수</div>
+        <input class="inp" type="number" id="i-cnt" placeholder="0" step="1">
+        <div class="ig-note">해당주 건수</div>
+      </div>
+    </div>
+    <div class="inp-total-row">
+      <span class="inp-total-lbl">주간 합계</span>
+      <span class="inp-total-val" id="inp-total">0 천원</span>
+    </div>
+    <div class="ig-group" style="margin-bottom:12px">
+      <div class="ig-label">메모</div>
+      <input class="inp" type="text" id="i-memo" placeholder="특이사항 (대형계약, 이벤트 등)">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="clearInp()">초기화</button>
+      <button class="btn btn-p" onclick="addEntry()">✅ 저장</button>
+    </div>
+  </div>
+  <div class="kpi4" id="kpi-wk"></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="ctitle"><span class="dot"></span>주간 매출 입력 현황</div>
+    <table class="wk-table">
+      <thead><tr>
+        <th>월</th><th>주차</th><th>기준일</th>
+        <th>Tutor</th><th>NELT</th><th>격간지</th><th>러닝북</th><th>특강</th>
+        <th>주간합계</th><th>월누계</th><th>건수</th><th>메모</th>
+      </tr></thead>
+      <tbody id="wk-tbody"></tbody>
+    </table>
+    <div class="empty" id="wk-empty" style="display: block;">입력된 데이터가 없습니다. 위 양식으로 주간 매출을 입력해 주세요.</div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><span class="dot pp"></span>주간 매출 추이</div>
+    <div class="chart-wrap" style="height:170px"><canvas id="c-wk-trend"></canvas></div>
+  </div>
+</div>
+
+<!-- ══ 제품별 분석 ══ -->
+<div class="view" id="v-product" style="display: none;">
+  <div class="kpi5" id="kpi-prod"><div class="kpi" style="border-top:2px solid #5b6ef5">
+      <div class="kl" style="color:#5b6ef5">Tutor</div>
+      <div class="kv" style="font-size:18px">339,511<span class="u">천</span></div>
+      <div class="ks">비중 <span style="color:#5b6ef5">81.4%</span></div></div><div class="kpi" style="border-top:2px solid #38bdf8">
+      <div class="kl" style="color:#38bdf8">NELT</div>
+      <div class="kv" style="font-size:18px">25,859<span class="u">천</span></div>
+      <div class="ks">비중 <span style="color:#38bdf8">6.2%</span></div></div><div class="kpi" style="border-top:2px solid #f87171">
+      <div class="kl" style="color:#f87171">격간지</div>
+      <div class="kv" style="font-size:18px">6,565<span class="u">천</span></div>
+      <div class="ks">비중 <span style="color:#f87171">1.6%</span></div></div><div class="kpi" style="border-top:2px solid #34d399">
+      <div class="kl" style="color:#34d399">러닝북</div>
+      <div class="kv" style="font-size:18px">28,189<span class="u">천</span></div>
+      <div class="ks">비중 <span style="color:#34d399">6.8%</span></div></div><div class="kpi" style="border-top:2px solid #fbbf24">
+      <div class="kl" style="color:#fbbf24">방학특강</div>
+      <div class="kv" style="font-size:18px">3,632<span class="u">천</span></div>
+      <div class="ks">비중 <span style="color:#fbbf24">0.9%</span></div></div><div class="kpi" style="border-top:2px solid #a78bfa">
+      <div class="kl" style="color:#a78bfa">교재</div>
+      <div class="kv" style="font-size:18px">13,584<span class="u">천</span></div>
+      <div class="ks">비중 <span style="color:#a78bfa">3.3%</span></div></div></div>
+  <div class="r2e">
+    <div class="card">
+      <div class="ctitle"><span class="dot"></span>26년 제품별 구성 (실적 합계)</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-prod-pie" width="889" height="220" style="display: block; box-sizing: border-box; height: 220px; width: 889px;"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="dot yw"></span>제품별 월별 추이 (26년)</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-prod-line" width="889" height="220" style="display: block; box-sizing: border-box; height: 220px; width: 889px;"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><span class="dot cy"></span>제품별 월별 매출 상세</div>
+    <table class="prog-table" id="prod-tbl"><thead><tr><th class="l">구분</th><th>1월</th><th>2월</th><th>3월</th><th>4월</th><th>5월</th><th>6월</th><th>합계</th><th>비중</th><th>건수(1~6월)</th></tr></thead><tbody><tr><td class="l" style="color:#5b6ef5;font-weight:600">Tutor</td>
+      <td style="color:var(--tx)">55,328</td><td style="color:var(--tx)">49,871</td><td style="color:var(--tx)">57,919</td><td style="color:var(--tx)">59,241</td><td style="color:var(--tx)">58,853</td><td style="color:var(--tx)">58,300</td>
+      <td style="font-weight:700;color:#5b6ef5">339,511</td>
+      <td style="color:var(--yw)">81.4%</td>
+      <td style="color:var(--acc3)">-</td></tr><tr><td class="l" style="color:#38bdf8;font-weight:600">NELT</td>
+      <td style="color:var(--tx)">4,299</td><td style="color:var(--tx)">5,368</td><td style="color:var(--tx)">5,315</td><td style="color:var(--tx)">4,858</td><td style="color:var(--tx)">2,919</td><td style="color:var(--tx)">3,100</td>
+      <td style="font-weight:700;color:#38bdf8">25,859</td>
+      <td style="color:var(--yw)">6.2%</td>
+      <td style="color:var(--acc3)">-</td></tr><tr><td class="l" style="color:#f87171;font-weight:600">격간지</td>
+      <td style="color:var(--tx)">2,659</td><td style="color:var(--tx)">1,856</td><td style="color:var(--tx)">838</td><td style="color:var(--tx)">742</td><td style="color:var(--tx)">270</td><td style="color:var(--tx)">200</td>
+      <td style="font-weight:700;color:#f87171">6,565</td>
+      <td style="color:var(--yw)">1.6%</td>
+      <td style="color:var(--acc3)">-</td></tr><tr><td class="l" style="color:#34d399;font-weight:600">러닝북</td>
+      <td style="color:var(--tx)">11,361</td><td style="color:var(--tx)">6,010</td><td style="color:var(--tx)">4,918</td><td style="color:var(--tx)">1,700</td><td style="color:var(--tx)">2,200</td><td style="color:var(--tx)">2,000</td>
+      <td style="font-weight:700;color:#34d399">28,189</td>
+      <td style="color:var(--yw)">6.8%</td>
+      <td style="color:var(--acc3)">-</td></tr><tr><td class="l" style="color:#fbbf24;font-weight:600">방학특강</td>
+      <td style="color:var(--tx)">2,587</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx)">909</td><td style="color:var(--tx)">136</td><td style="color:var(--tx3)">-</td>
+      <td style="font-weight:700;color:#fbbf24">3,632</td>
+      <td style="color:var(--yw)">0.9%</td>
+      <td style="color:var(--acc3)">-</td></tr><tr><td class="l" style="color:#a78bfa;font-weight:600">교재</td>
+      <td style="color:var(--tx)">5,585</td><td style="color:var(--tx)">7,200</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx3)">-</td><td style="color:var(--tx)">800</td>
+      <td style="font-weight:700;color:#a78bfa">13,584</td>
+      <td style="color:var(--yw)">3.3%</td>
+      <td style="color:var(--acc3)">-</td></tr><tr class="sum-row"><td class="l">합 계</td>
+    <td style="color:var(--acc)">81,818</td><td style="color:var(--acc)">70,304</td><td style="color:var(--acc)">68,990</td><td style="color:var(--acc)">67,450</td><td style="color:var(--acc)">64,379</td><td style="color:var(--acc)">64,400</td>
+    <td style="color:var(--acc)">417,340</td><td>100%</td>
+    <td style="color:var(--acc3)">4770건</td></tr></tbody></table>
+  </div>
+</div>
+
+<!-- ══ 전년 비교 ══ -->
+<div class="view" id="v-yoy" style="display: block;">
+  <div class="kpi4" id="kpi-yoy">
+    <div class="kpi ac"><div class="kl">26년 누계 (1~6월)</div><div class="kv">417,340<span class="u">천원</span></div>
+      <div class="ks">25년 동기 345,326천원</div></div>
+    <div class="kpi gr"><div class="kl">누계 신장률</div><div class="kv">+20.9<span class="u">%</span></div>
+      <div class="ks">전년 동기 대비</div></div>
+    <div class="kpi yw"><div class="kl">6월 신장률</div><div class="kv">+2.9<span class="u">%</span></div>
+      <div class="ks">26년 64,400천 vs 25년 62,591천</div></div>
+    <div class="kpi pp"><div class="kl">월평균 증가액</div><div class="kv">+12,002<span class="u">천</span></div>
+      <div class="ks">1~6월 평균</div></div></div>
+  <div class="r2e">
+    <div class="card">
+      <div class="ctitle"><span class="dot"></span>25년 vs 26년 월별 비교</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-yoy-bar" style="box-sizing: border-box; display: block; height: 220px; width: 881px;" width="881" height="220"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="dot gr"></span>신장률 추이 (26 vs 25 동월)</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-yoy-gr" style="box-sizing: border-box; display: block; height: 220px; width: 881px;" width="881" height="220"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><span class="dot pp"></span>25 vs 26 월별 비교표</div>
+    <table class="prog-table" id="yoy-tbl"><thead><tr><th class="l">월</th><th>25년 실적</th><th>26년 실적</th><th>증감액</th><th>신장률</th><th>26년 건수</th></tr></thead><tbody><tr class="act-row"><td class="l">1월</td>
+      <td>55,667</td>
+      <td style="color:var(--acc);font-weight:700">81,818</td>
+      <td style="color:var(--gr)">+26,151</td>
+      <td style="color:var(--gr)">+47.0%</td>
+      <td style="color:var(--acc3)">1478건</td>
+    </tr><tr class="act-row"><td class="l">2월</td>
+      <td>49,599</td>
+      <td style="color:var(--acc);font-weight:700">70,304</td>
+      <td style="color:var(--gr)">+20,705</td>
+      <td style="color:var(--gr)">+41.7%</td>
+      <td style="color:var(--acc3)">1555건</td>
+    </tr><tr class="act-row"><td class="l">3월</td>
+      <td>66,903</td>
+      <td style="color:var(--acc);font-weight:700">68,990</td>
+      <td style="color:var(--gr)">+2,087</td>
+      <td style="color:var(--gr)">+3.1%</td>
+      <td style="color:var(--acc3)">701건</td>
+    </tr><tr class="act-row"><td class="l">4월</td>
+      <td>55,593</td>
+      <td style="color:var(--acc);font-weight:700">67,450</td>
+      <td style="color:var(--gr)">+11,857</td>
+      <td style="color:var(--gr)">+21.3%</td>
+      <td style="color:var(--acc3)">382건</td>
+    </tr><tr class="act-row"><td class="l">5월</td>
+      <td>54,973</td>
+      <td style="color:var(--acc);font-weight:700">64,379</td>
+      <td style="color:var(--gr)">+9,406</td>
+      <td style="color:var(--gr)">+17.1%</td>
+      <td style="color:var(--acc3)">412건</td>
+    </tr><tr class="act-row"><td class="l">6월</td>
+      <td>62,591</td>
+      <td style="color:var(--acc);font-weight:700">64,400</td>
+      <td style="color:var(--gr)">+1,809</td>
+      <td style="color:var(--gr)">+2.9%</td>
+      <td style="color:var(--acc3)">242건</td>
+    </tr><tr class=""><td class="l">7월</td>
+      <td>76,153</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class=""><td class="l">8월</td>
+      <td>87,281</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class=""><td class="l">9월</td>
+      <td>64,936</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class=""><td class="l">10월</td>
+      <td>62,803</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class=""><td class="l">11월</td>
+      <td>84,288</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class=""><td class="l">12월</td>
+      <td>83,975</td>
+      <td style="color:var(--tx3);font-weight:400">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+      <td style="color:var(--tx3)">-</td>
+    </tr><tr class="sum-row"><td class="l">합 계</td>
+    <td>804,761</td><td style="color:var(--acc)">417,340</td>
+    <td style="color:var(--gr)">+72,014</td>
+    <td style="color:var(--gr)">+20.9%</td>
+    <td style="color:var(--acc3)">4770건</td></tr></tbody></table>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// 데이터 — 파트_매출_관리_파일 기준 실데이터
+// ══════════════════════════════════════════
+const MO = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+// 26년 계획 (26년기준 시트 row4~9)
+const PLAN = {
+  Tutor: [56047.4,56486.0,57223.7,57374.9,57886.5,58179.9,58771.7,59874.5,60769.6,61152.3,61103.3,61547.5],
+  NELT:  [4187.3,4422.7,4222.0,4122.5,3274.3,2948.4,3589.0,5218.5,5236.8,3911.7,2207.8,5690.0],
+  교재:   [4239.5,2211.0,0,0,0,6119.5,14081.5,4425.0,0,0,0,8503.5],
+  격간지:  [1974.0,1170.0,361.0,339.0,689.0,244.0,14354.0,5653.0,1577.0,1533.0,2941.0,18834.0],
+  러닝북:  [5980.0,3380.0,5980.0,3380.0,3380.0,5980.0,9360.0,5980.0,3380.0,3380.0,28610.0,9130.0],
+};
+PLAN.total = MO.map((_,i)=>PLAN.Tutor[i]+PLAN.NELT[i]+PLAN.교재[i]+PLAN.격간지[i]+PLAN.러닝북[i]);
+
+// 26년 2Q전망 (row22~27) — 7월 이후 목표
+const Q2 = {
+  Tutor: [55327.5,49870.7,57918.5,59241.1,58853.2,59259.5,57666.7,54030.5,50458.9,49139.6,47276.3,45457.0],
+  NELT:  [4299.1,5367.6,5315.2,4857.9,2919.4,3001.8,3327.9,5087.1,5236.8,3911.7,2207.8,5690.0],
+  교재:   [5584.5,7199.5,0,0,0,0,7069.5,2212.5,0,0,0,0],
+  격간지:  [2659.0,1856.0,838.0,742.0,270.0,244.0,354.0,453.0,177.0,133.0,265.0,610.0],
+  러닝북:  [11361.0,6010.0,4918.0,1700.0,2200.0,1450.0,3020.0,3020.0,2070.0,3020.0,2070.0,3020.0],
+};
+Q2.total = MO.map((_,i)=>Q2.Tutor[i]+Q2.NELT[i]+Q2.교재[i]+Q2.격간지[i]+Q2.러닝북[i]);
+
+// 26년 실적 — 1~5월: 26년기준 시트 정밀값, 6월: Sheet1 최신값
+const ACT26 = {
+  Tutor:  [55327.5,49870.7,57918.5,59241.1,58853.2, 58300.0,0,0,0,0,0,0],
+  NELT:   [4299.1, 5367.6, 5315.2, 4857.9, 2919.4,  3100.0, 0,0,0,0,0,0],
+  교재:    [5584.5, 7199.5, 0,      0,      0,        800.0,  0,0,0,0,0,0],
+  격간지:   [2659.0, 1856.0, 838.0,  742.0,  270.0,    200.0,  0,0,0,0,0,0],
+  러닝북:   [11361.0,6010.0, 4918.0, 1700.0, 2200.0,   2000.0, 0,0,0,0,0,0],
+  방학특강: [2587.0, 0,      0,      909.0,  136.0,    0,      0,0,0,0,0,0],
+};
+ACT26.total = MO.map((_,i)=>ACT26.Tutor[i]+ACT26.NELT[i]+ACT26.교재[i]+ACT26.격간지[i]+ACT26.러닝북[i]+ACT26.방학특강[i]);
+
+// 26년 월별 결제건수 (일일실적보고 col42 기준)
+const CNT26 = [1478,1555,701,382,412,242,0,0,0,0,0,0];
+
+// 25년 실적 (25년기준 시트 row14~19)
+const ACT25 = {
+  엔이튜터:[41455,42500,45314,46517,47473,46949,48309,53382.9,55805.6,56651.8,54954,56955.7],
+  NELT:   [5050, 4597.9,3575.5,3447, 2760, 2451.8,3081.5,4399.7,4443.3,3221.8,2262.7,4900.9],
+  격간지:  [6575, 2501,  483,   650,  1204, 381,   1837,  1321,  657,   419,   1438,  2691],
+  러닝북:  [0,    0,     17530, 4070, 3400, 8540,  10630, 25542, 4030,  2510,  25633, 11848],
+  방학특강:[2587, 0,     0,     909,  136,  4269.5,12295.5,2635, 0,     0,     0,     7579.5],
+};
+ACT25.total = MO.map((_,i)=>ACT25.엔이튜터[i]+ACT25.NELT[i]+ACT25.격간지[i]+ACT25.러닝북[i]+ACT25.방학특강[i]);
+
+// 제품 색상
+const PCOL = {Tutor:'#5b6ef5',NELT:'#38bdf8',교재:'#a78bfa',격간지:'#f87171',러닝북:'#34d399',방학특강:'#fbbf24'};
+const PROD_KEYS = ['Tutor','NELT','격간지','러닝북','방학특강','교재'];
+
+// 실적 있는 월 수
+const ACT_MOS = ACT26.total.filter(v=>v>0).length; // 6
+
+// 주간 데이터
+let weeklyData = [];
+
+// ══ 유틸 ══
+const f0 = v=>v==null||v===0?'-':(+v).toLocaleString('ko-KR',{maximumFractionDigits:0});
+const f1 = v=>v==null?'-':(+v).toLocaleString('ko-KR',{maximumFractionDigits:1});
+const pc = v=>v==null?'-':(v*100).toFixed(1)+'%';
+const sg = v=>v==null?'-':(v>=0?'+':'')+f0(v);
+const sgP= v=>v==null?'-':(v>=0?'+':'')+(v*100).toFixed(1)+'%';
+const sum = arr=>arr.reduce((s,v)=>s+(+v||0),0);
+const ach_color = a=>a>=1?'var(--gr)':a>=0.9?'var(--yw)':a>=0.7?'var(--or)':'var(--rd)';
+const today = new Date();
+
+// ══ 탭 전환 ══
+let curTab='progress';
+const CH={};
+function dc(id){if(CH[id]){CH[id].destroy();delete CH[id]}}
+
+function sw(t){
+  curTab=t;
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',['progress','monthly','weekly','product','yoy'][i]===t));
+  document.querySelectorAll('.view').forEach(el=>el.style.display='none');
+  document.getElementById('v-'+t).style.display='block';
+  render(t);
+}
+
+// ══ 헤더 배지 ══
+function initBadges(){
+  const actSum=sum(ACT26.total);
+  const q2Sum=sum(Q2.total);
+  document.getElementById('b-today').textContent=`${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
+  document.getElementById('b-ytd').textContent=f0(actSum)+'천원';
+  document.getElementById('b-ach').textContent=(actSum/q2Sum*100).toFixed(1)+'%';
+}
+
+// ══════════════════════
+// 탭1: 계획 대비 진척
+// ══════════════════════
+function renderProgress(){
+  const actSum=sum(ACT26.total), planH1=sum(PLAN.total.slice(0,6));
+  const planAnnual=sum(PLAN.total), q2Annual=sum(Q2.total);
+  const planAch=actSum/planH1, remain=q2Annual-actSum;
+
+  // 연간 게이지
+  const planAchVsAnnual=actSum/planAnnual;
+  document.getElementById('g-plan-ach').innerHTML=`${(planAch*100).toFixed(1)}<span class="gu">%</span>`;
+  document.getElementById('g-plan-ach').style.color=ach_color(planAch);
+  document.getElementById('g-plan-bar').style.width=Math.min(planAchVsAnnual*100,100)+'%';
+  document.getElementById('g-plan-bar').style.background=ach_color(planAch);
+  document.getElementById('g-plan-tgt').textContent='연간계획 '+f0(planAnnual)+'천';
+  document.getElementById('g-plan-mid').textContent='상반기계획 '+f0(planH1)+'천';
+  document.getElementById('p-plan-annual').textContent=f0(planAnnual)+'천원';
+  document.getElementById('p-q2-annual').textContent=f0(q2Annual)+'천원';
+  document.getElementById('p-act-sum').textContent=f0(actSum)+'천원';
+  document.getElementById('p-remain').textContent=f0(remain)+'천원';
+  document.getElementById('p-plan-h1').textContent=f0(planH1)+'천원';
+  document.getElementById('p-plan-rate').innerHTML=`<span style="color:${ach_color(planAch)};font-weight:700">${(planAch*100).toFixed(1)}%</span>`;
+
+  // 세그먼트 바 - 실적
+  const actProd={Tutor:sum(ACT26.Tutor),NELT:sum(ACT26.NELT),격간지:sum(ACT26.격간지),러닝북:sum(ACT26.러닝북),방학특강:sum(ACT26.방학특강),교재:sum(ACT26.교재)};
+  const planProd={Tutor:sum(PLAN.Tutor.slice(0,6)),NELT:sum(PLAN.NELT.slice(0,6)),격간지:sum(PLAN.격간지.slice(0,6)),러닝북:sum(PLAN.러닝북.slice(0,6)),교재:sum(PLAN.교재.slice(0,6))};
+  const grandAct=Object.values(actProd).reduce((s,v)=>s+v,0);
+  const grandPlan=Object.values(planProd).reduce((s,v)=>s+v,0);
+
+  document.getElementById('seg-bar-act').innerHTML=PROD_KEYS.map(k=>{
+    const w=(actProd[k]||0)/grandAct*100;
+    return w>0.5?`<div class="seg-part" style="width:${w.toFixed(1)}%;background:${PCOL[k]}" title="${k}: ${f0(actProd[k])}천원"></div>`:'';
+  }).join('');
+  document.getElementById('seg-bar-plan').innerHTML=PROD_KEYS.filter(k=>k!=='방학특강').map(k=>{
+    const w=(planProd[k]||0)/grandPlan*100;
+    return w>0.5?`<div class="seg-part" style="width:${w.toFixed(1)}%;background:${PCOL[k]}" title="${k}: ${f0(planProd[k])}천원"></div>`:'';
+  }).join('');
+  document.getElementById('seg-legend').innerHTML=PROD_KEYS.map(k=>`<div class="seg-li"><div class="seg-dot" style="background:${PCOL[k]}"></div>${k} ${(((actProd[k]||0)/grandAct)*100).toFixed(0)}%</div>`).join('');
+
+  // 월별 계획/전망/실적 비교 테이블
+  const tbl=document.getElementById('prog-main-table');
+  let h=`<thead><tr><th class="l">구분</th>${MO.map(m=>`<th>${m}</th>`).join('')}<th>연간합계</th></tr></thead><tbody>`;
+  // 계획
+  h+=`<tr class="plan-row"><td class="l" style="color:var(--tx3)">계획</td>
+    ${PLAN.total.map((v,i)=>`<td style="color:var(--tx3)">${f0(v)}</td>`).join('')}<td style="color:var(--tx3)">${f0(sum(PLAN.total))}</td></tr>`;
+  // 2Q전망
+  h+=`<tr class="plan-row"><td class="l" style="color:var(--yw)">2Q전망</td>
+    ${Q2.total.map(v=>`<td style="color:var(--yw)">${f0(v)}</td>`).join('')}<td style="color:var(--yw)">${f0(sum(Q2.total))}</td></tr>`;
+  // 실적
+  h+=`<tr class="act-row"><td class="l" style="color:var(--gr);font-weight:700">실 적</td>
+    ${ACT26.total.map(v=>`<td style="color:${v>0?'var(--gr)':'var(--tx3)'};font-weight:${v>0?700:400}">${v>0?f0(v):'-'}</td>`).join('')}<td style="color:var(--gr);font-weight:700">${f0(actSum)}</td></tr>`;
+  // 달성률 (계획 대비)
+  h+=`<tr><td class="l" style="color:var(--tx2)">달성률(계획)</td>
+    ${PLAN.total.map((v,i)=>{const a=ACT26.total[i];if(!a)return`<td style="color:var(--tx3)">-</td>`;const r=a/v;return`<td style="color:${ach_color(r)};font-weight:600">${(r*100).toFixed(1)}%</td>`}).join('')}<td style="color:${ach_color(actSum/planH1)};font-weight:700">${(actSum/planH1*100).toFixed(1)}%</td></tr>`;
+  // 달성률 (2Q전망 대비)
+  h+=`<tr><td class="l" style="color:var(--tx2)">달성률(전망)</td>
+    ${Q2.total.map((v,i)=>{const a=ACT26.total[i];if(!a)return`<td style="color:var(--tx3)">-</td>`;const r=a/v;return`<td style="color:${ach_color(r)};font-weight:600">${(r*100).toFixed(1)}%</td>`}).join('')}<td style="color:${ach_color(actSum/sum(Q2.total))};font-weight:700">${(actSum/sum(Q2.total)*100).toFixed(1)}%</td></tr>`;
+  // 계획 대비 증감
+  h+=`<tr><td class="l" style="color:var(--tx2)">계획대비 증감</td>
+    ${PLAN.total.map((v,i)=>{const a=ACT26.total[i];if(!a)return`<td>-</td>`;const d=a-v;return`<td style="color:${d>=0?'var(--gr)':'var(--rd)'}">${sg(d)}</td>`}).join('')}<td style="color:${actSum-planH1>=0?'var(--gr)':'var(--rd)'}">
+    ${sg(actSum-planH1)}</td></tr>`;
+  tbl.innerHTML=h+'</tbody>';
+
+  // 제품별 진척 카드
+  const prodLabels={Tutor:'Tutor (안분)',NELT:'NELT (안분)',격간지:'격간지',러닝북:'러닝북',방학특강:'방학특강패키지'};
+  document.getElementById('ps-cards').innerHTML=Object.entries(prodLabels).map(([k,lbl])=>{
+    const aSum=sum(ACT26[k]); const pSum=sum(PLAN[k]?.slice(0,6)||[]); const q2Sum2=sum(Q2[k]?.slice(0,6)||[]);
+    const ach2=pSum>0?aSum/pSum:null;
+    const col=PCOL[k];
+    return `<div class="ps-card">
+      <div class="ps-label" style="color:${col}">${lbl}</div>
+      <div class="ps-row"><span class="ps-name">실적 합계</span><span class="ps-val" style="color:${col}">${f0(aSum)}</span></div>
+      <div class="ps-row"><span class="ps-name">계획 합계 (상반기)</span><span style="font-size:11px;color:var(--tx2)">${pSum>0?f0(pSum):'-'}</span></div>
+      <div class="progress-bar"><div class="pb-fill" style="width:${ach2?Math.min(ach2*100,100).toFixed(0):0}%;background:${col}"></div></div>
+      <div class="ps-row" style="margin-top:2px">
+        <span class="ps-pct" style="color:${ach2?ach_color(ach2):'var(--tx3)'}">${ach2?(ach2*100).toFixed(1)+'%':'데이터 없음'}</span>
+        <span style="font-size:10.5px;color:var(--tx2)">${f0(aSum-pSum)} 차이</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════
+// 탭2: 월별 현황
+// ══════════════════════
+function renderMonthly(){
+  const actSum=sum(ACT26.total), q2Sum=sum(Q2.total), planSum=sum(PLAN.total.slice(0,6));
+  const last=ACT_MOS-1, prev=last>0?last-1:0;
+  const mom=ACT26.total[last]-ACT26.total[prev];
+  const cnt26sum=sum(CNT26);
+
+  document.getElementById('kpi-mo').innerHTML=`
+    <div class="kpi ac"><div class="kl">6월 재무매출</div><div class="kv">${f0(ACT26.total[5])}<span class="u">천원</span></div>
+      <div class="ks">전월대비 <span class="${mom>=0?'up':'dn'}">${sg(mom)}천원</span></div></div>
+    <div class="kpi gr"><div class="kl">26년 누계 (1~6월)</div><div class="kv">${f0(actSum)}<span class="u">천원</span></div>
+      <div class="ks">전망 대비 <span class="yw">${(actSum/q2Sum*100).toFixed(1)}%</span></div></div>
+    <div class="kpi yw"><div class="kl">2Q전망 연간</div><div class="kv">${f0(q2Sum)}<span class="u">천원</span></div>
+      <div class="ks">잔여 <span class="yw">${f0(q2Sum-actSum)}천원</span></div></div>
+    <div class="kpi cy"><div class="kl">누계 결제건수</div><div class="kv">${f0(cnt26sum)}<span class="u">건</span></div>
+      <div class="ks">6월 ${f0(CNT26[5])}건</div></div>`;
+
+  dc('c-mo-trend');
+  CH['c-mo-trend']=new Chart(document.getElementById('c-mo-trend'),{
+    data:{labels:MO,datasets:[
+      {type:'bar',label:'26년 실적',data:ACT26.total.map(v=>v||null),backgroundColor:'rgba(91,110,245,.75)',borderRadius:3,yAxisID:'y',order:2},
+      {type:'line',label:'2Q전망',data:Q2.total,borderColor:'rgba(251,191,36,.8)',borderWidth:1.5,borderDash:[5,3],pointRadius:2,backgroundColor:'transparent',yAxisID:'y',order:1},
+      {type:'line',label:'계획',data:PLAN.total,borderColor:'rgba(148,163,184,.35)',borderWidth:1.5,borderDash:[3,5],pointRadius:2,backgroundColor:'transparent',yAxisID:'y',order:0},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top',labels:{color:'#94a3b8',font:{size:10},boxWidth:10}},
+        tooltip:{callbacks:{label:ctx=>ctx.raw?ctx.dataset.label+': '+f0(ctx.raw)+'천원':null}}},
+      scales:{y:{beginAtZero:true,ticks:{color:'#5b6373',font:{size:9},callback:v=>f0(v)},grid:{color:'rgba(0,0,0,.08)'}},
+              x:{ticks:{color:'#5b6373',font:{size:9}},grid:{display:false}}}}
+  });
+
+  dc('c-mo-cnt');
+  CH['c-mo-cnt']=new Chart(document.getElementById('c-mo-cnt'),{
+    type:'bar',
+    data:{labels:MO.slice(0,6),datasets:[{label:'결제건수',data:CNT26.slice(0,6),backgroundColor:CNT26.slice(0,6).map((_,i)=>i===5?'rgba(251,191,36,.8)':'rgba(56,189,248,.6)'),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw+'건'}}},
+      scales:{y:{beginAtZero:true,ticks:{color:'#5b6373',font:{size:9}},grid:{color:'rgba(0,0,0,.08)'}},
+              x:{ticks:{color:'#5b6373',font:{size:9}},grid:{display:false}}}}
+  });
+
+  // 월별 상세 테이블
+  let h=`<thead><tr><th class="l">월</th><th>계획</th><th>2Q전망</th><th>실 적</th><th>달성률(계획)</th><th>달성률(전망)</th><th>전월대비</th><th>결제건수</th></tr></thead><tbody>`;
+  let prev_=0;
+  for(let i=0;i<12;i++){
+    const a=ACT26.total[i],p=PLAN.total[i],q=Q2.total[i];
+    const ach_p=a&&p?a/p:null, ach_q=a&&q?a/q:null;
+    const mm=i>0&&ACT26.total[i-1]?a-ACT26.total[i-1]:null;
+    const isCur=i===ACT_MOS-1;
+    h+=`<tr class="${isCur?'act-row':''}">
+      <td class="l" style="font-weight:${isCur?700:400};color:${isCur?'var(--gr)':'var(--tx)'}">${MO[i]}${isCur?' ★':''}</td>
+      <td style="color:var(--tx3)">${f0(p)}</td>
+      <td style="color:var(--yw)">${f0(q)}</td>
+      <td style="color:${a>0?'#fff':'var(--tx3)'};font-weight:${a>0?600:400}">${a>0?f0(a):'-'}</td>
+      <td style="color:${ach_p?ach_color(ach_p):'var(--tx3)'};">${ach_p?(ach_p*100).toFixed(1)+'%':'-'}</td>
+      <td style="color:${ach_q?ach_color(ach_q):'var(--tx3)'};">${ach_q?(ach_q*100).toFixed(1)+'%':'-'}</td>
+      <td style="color:${mm==null?'var(--tx3)':mm>=0?'var(--gr)':'var(--rd)'}">${mm!=null?sg(mm):'-'}</td>
+      <td style="color:${CNT26[i]>0?'var(--acc3)':'var(--tx3)'}">${CNT26[i]>0?CNT26[i]+'건':'-'}</td>
+    </tr>`;
+  }
+  const planH1=sum(PLAN.total.slice(0,6)),actSum2=sum(ACT26.total);
+  h+=`<tr class="sum-row"><td class="l">합 계</td><td>${f0(sum(PLAN.total))}</td><td style="color:var(--yw)">${f0(sum(Q2.total))}</td>
+    <td style="color:var(--gr)">${f0(actSum2)}</td>
+    <td style="color:${ach_color(actSum2/planH1)}">${(actSum2/planH1*100).toFixed(1)}%</td>
+    <td style="color:${ach_color(actSum2/sum(Q2.total))}">${(actSum2/sum(Q2.total)*100).toFixed(1)}%</td>
+    <td>-</td><td style="color:var(--acc3)">${sum(CNT26)}건</td></tr>`;
+  document.getElementById('mo-detail-table').innerHTML=h+'</tbody>';
+}
+
+// ══════════════════════
+// 탭3: 주간 입력
+// ══════════════════════
+function calcTotal(){
+  const v=['i-tutor','i-nelt','i-gj','i-lb','i-tk'].map(id=>parseFloat(document.getElementById(id).value)||0);
+  const tot=v.reduce((s,x)=>s+x,0);
+  document.getElementById('inp-total').textContent=tot>0?f0(tot)+'천원':'0 천원';
+}
+
+function addEntry(){
+  const mo=+document.getElementById('i-mo').value, wk=+document.getElementById('i-wk').value;
+  const dt=document.getElementById('i-dt').value;
+  const tutor=parseFloat(document.getElementById('i-tutor').value)||0;
+  const nelt=parseFloat(document.getElementById('i-nelt').value)||0;
+  const gj=parseFloat(document.getElementById('i-gj').value)||0;
+  const lb=parseFloat(document.getElementById('i-lb').value)||0;
+  const tk=parseFloat(document.getElementById('i-tk').value)||0;
+  const cnt=parseInt(document.getElementById('i-cnt').value)||0;
+  const memo=document.getElementById('i-memo').value;
+  const total=tutor+nelt+gj+lb+tk;
+  if(total===0){alert('매출 값을 하나 이상 입력해 주세요.');return}
+  const idx=weeklyData.findIndex(r=>r.mo===mo&&r.wk===wk);
+  const e={mo,wk,dt,tutor,nelt,gj,lb,tk,cnt,memo,total};
+  if(idx>=0){if(!confirm(`${mo}월 ${wk}주차를 덮어쓸까요?`))return;weeklyData[idx]=e}
+  else weeklyData.push(e);
+  weeklyData.sort((a,b)=>a.mo-b.mo||a.wk-b.wk);
+  clearInp(); renderWeekly();
+}
+
+function clearInp(){
+  ['i-tutor','i-nelt','i-gj','i-lb','i-tk','i-cnt'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('i-memo').value='';
+  document.getElementById('inp-total').textContent='0 천원';
+}
+
+function delEntry(mo,wk){
+  if(!confirm(`${mo}월 ${wk}주차를 삭제할까요?`))return;
+  weeklyData=weeklyData.filter(r=>!(r.mo===mo&&r.wk===wk));
+  renderWeekly();
+}
+
+function renderWeekly(){
+  const tbody=document.getElementById('wk-tbody'), empty=document.getElementById('wk-empty');
+  if(!weeklyData.length){tbody.innerHTML='';empty.style.display='block';
+    document.getElementById('kpi-wk').innerHTML='';dc('c-wk-trend');return}
+  empty.style.display='none';
+
+  // 월 누계
+  const moCum={};
+  weeklyData.forEach(r=>{if(!moCum[r.mo])moCum[r.mo]=0;moCum[r.mo]+=r.total});
+  const cumRun={};
+  tbody.innerHTML=weeklyData.map(r=>{
+    if(!cumRun[r.mo])cumRun[r.mo]=0;
+    cumRun[r.mo]+=r.total;
+    const moQ2=Q2.total[r.mo-1];
+    const cpct=moQ2>0?(cumRun[r.mo]/moQ2*100).toFixed(0)+'%':'';
+    return `<tr><td>${r.mo}월</td><td><span class="wtag tg-bd">${r.wk}주</span></td>
+      <td style="color:var(--tx2);font-size:11px">${r.dt||'-'}</td>
+      <td>${r.tutor>0?f0(r.tutor):'-'}</td><td>${r.nelt>0?f0(r.nelt):'-'}</td>
+      <td>${r.gj>0?f0(r.gj):'-'}</td><td>${r.lb>0?f0(r.lb):'-'}</td><td>${r.tk>0?f0(r.tk):'-'}</td>
+      <td style="color:var(--acc);font-weight:700">${f0(r.total)}</td>
+      <td><span style="color:var(--tx2)">${f0(cumRun[r.mo])}</span><span style="font-size:10px;color:var(--tx3);margin-left:4px">${cpct}</span></td>
+      <td style="color:var(--acc3)">${r.cnt>0?r.cnt+'건':'-'}</td>
+      <td style="color:var(--tx2);font-size:11px">${r.memo||''}<span class="del-btn" onclick="delEntry(${r.mo},${r.wk})">×</span></td>
+    </tr>`;
+  }).join('');
+
+  const last=weeklyData[weeklyData.length-1], prev=weeklyData.length>1?weeklyData[weeklyData.length-2]:null;
+  const wow=prev?last.total-prev.total:null;
+  const wkSum=sum(weeklyData.map(r=>r.total)), cntSum=sum(weeklyData.map(r=>r.cnt));
+  document.getElementById('kpi-wk').innerHTML=`
+    <div class="kpi ac"><div class="kl">최근 주간 합계</div><div class="kv">${f0(last.total)}<span class="u">천원</span></div>
+      <div class="ks">${last.mo}월 ${last.wk}주 · <span class="${wow!=null&&wow>=0?'up':'dn'}">${wow!=null?sg(wow)+'천':''}</span></div></div>
+    <div class="kpi gr"><div class="kl">입력기간 누계</div><div class="kv">${f0(wkSum)}<span class="u">천원</span></div>
+      <div class="ks">${weeklyData.length}주 입력</div></div>
+    <div class="kpi cy"><div class="kl">입력기간 건수</div><div class="kv">${f0(cntSum)}<span class="u">건</span></div>
+      <div class="ks">최근주 ${last.cnt}건</div></div>
+    <div class="kpi yw"><div class="kl">최근주 Tutor 비중</div><div class="kv">${last.total>0?(last.tutor/last.total*100).toFixed(1):'–'}<span class="u">%</span></div>
+      <div class="ks">${f0(last.tutor)}천원</div></div>`;
+
+  dc('c-wk-trend');
+  CH['c-wk-trend']=new Chart(document.getElementById('c-wk-trend'),{
+    type:'bar',
+    data:{labels:weeklyData.map(r=>`${r.mo}월${r.wk}주`),datasets:[
+      {label:'Tutor',data:weeklyData.map(r=>r.tutor),backgroundColor:'rgba(91,110,245,.75)',borderRadius:2},
+      {label:'NELT',data:weeklyData.map(r=>r.nelt),backgroundColor:'rgba(56,189,248,.75)',borderRadius:2},
+      {label:'교재류',data:weeklyData.map(r=>r.gj+r.lb+r.tk),backgroundColor:'rgba(52,211,153,.75)',borderRadius:2},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{color:'#94a3b8',font:{size:10},boxWidth:10}}},
+      scales:{x:{stacked:true,ticks:{color:'#5b6373',font:{size:9}},grid:{display:false}},
+              y:{stacked:true,beginAtZero:true,ticks:{color:'#5b6373',font:{size:9},callback:v=>f0(v)},grid:{color:'rgba(0,0,0,.08)'}}}}
+  });
+}
+
+// ══════════════════════
+// 탭4: 제품별
+// ══════════════════════
+function renderProduct(){
+  const sums={};
+  PROD_KEYS.forEach(k=>sums[k]=sum(ACT26[k]));
+  const grand=Object.values(sums).reduce((s,v)=>s+v,0);
+  const cnt26sum=sum(CNT26);
+
+  document.getElementById('kpi-prod').innerHTML=PROD_KEYS.map(k=>{
+    const v=sums[k];
+    return `<div class="kpi" style="border-top:2px solid ${PCOL[k]}">
+      <div class="kl" style="color:${PCOL[k]}">${k}</div>
+      <div class="kv" style="font-size:18px">${f0(v)}<span class="u">천</span></div>
+      <div class="ks">비중 <span style="color:${PCOL[k]}">${(v/grand*100).toFixed(1)}%</span></div></div>`;
+  }).join('');
+
+  dc('c-prod-pie');
+  CH['c-prod-pie']=new Chart(document.getElementById('c-prod-pie'),{
+    type:'doughnut',
+    data:{labels:PROD_KEYS,datasets:[{data:PROD_KEYS.map(k=>sums[k]),backgroundColor:PROD_KEYS.map(k=>PCOL[k]),borderWidth:1.5,borderColor:'#ffffff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#94a3b8',font:{size:10},boxWidth:10}},
+      tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${f0(ctx.raw)}천원 (${(ctx.raw/grand*100).toFixed(1)}%)`}}}}
+  });
+
+  dc('c-prod-line');
+  CH['c-prod-line']=new Chart(document.getElementById('c-prod-line'),{
+    type:'line',
+    data:{labels:MO.slice(0,6),datasets:PROD_KEYS.map(k=>({
+      label:k,data:ACT26[k].slice(0,6).map(v=>v||null),
+      borderColor:PCOL[k],backgroundColor:'transparent',borderWidth:2,pointRadius:3,tension:.3
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{color:'#94a3b8',font:{size:10},boxWidth:10}}},
+      scales:{y:{beginAtZero:true,ticks:{color:'#5b6373',font:{size:9},callback:v=>f0(v)},grid:{color:'rgba(0,0,0,.08)'}},
+              x:{ticks:{color:'#5b6373',font:{size:9}},grid:{display:false}}}}
+  });
+
+  let h=`<thead><tr><th class="l">구분</th>${MO.slice(0,6).map(m=>`<th>${m}</th>`).join('')}<th>합계</th><th>비중</th><th>건수(1~6월)</th></tr></thead><tbody>`;
+  PROD_KEYS.forEach(k=>{
+    const vals=ACT26[k].slice(0,6);
+    const s=sum(vals);
+    h+=`<tr><td class="l" style="color:${PCOL[k]};font-weight:600">${k}</td>
+      ${vals.map(v=>`<td style="color:${v>0?'var(--tx)':'var(--tx3)'}">${v>0?f0(v):'-'}</td>`).join('')}
+      <td style="font-weight:700;color:${PCOL[k]}">${f0(s)}</td>
+      <td style="color:var(--yw)">${(s/grand*100).toFixed(1)}%</td>
+      <td style="color:var(--acc3)">-</td></tr>`;
+  });
+  // 합계 행에 건수 포함
+  h+=`<tr class="sum-row"><td class="l">합 계</td>
+    ${ACT26.total.slice(0,6).map(v=>`<td style="color:var(--acc)">${f0(v)}</td>`).join('')}
+    <td style="color:var(--acc)">${f0(grand)}</td><td>100%</td>
+    <td style="color:var(--acc3)">${cnt26sum}건</td></tr>`;
+  document.getElementById('prod-tbl').innerHTML=h+'</tbody>';
+}
+
+// ══════════════════════
+// 탭5: YoY
+// ══════════════════════
+function renderYoY(){
+  const a26=ACT26.total, a25=ACT25.total;
+  const sum26=sum(a26), sum25same=sum(a25.slice(0,ACT_MOS));
+  const gr=(sum26-sum25same)/sum25same;
+  const grLast=a25[ACT_MOS-1]>0?(a26[ACT_MOS-1]-a25[ACT_MOS-1])/a25[ACT_MOS-1]:null;
+  const grAvg=(sum26-sum25same)/ACT_MOS;
+
+  document.getElementById('kpi-yoy').innerHTML=`
+    <div class="kpi ac"><div class="kl">26년 누계 (1~6월)</div><div class="kv">${f0(sum26)}<span class="u">천원</span></div>
+      <div class="ks">25년 동기 ${f0(sum25same)}천원</div></div>
+    <div class="kpi ${gr>=0?'gr':'rd'}"><div class="kl">누계 신장률</div><div class="kv">${(gr>=0?'+':'')+(gr*100).toFixed(1)}<span class="u">%</span></div>
+      <div class="ks">전년 동기 대비</div></div>
+    <div class="kpi yw"><div class="kl">6월 신장률</div><div class="kv">${grLast?(grLast>=0?'+':'')+(grLast*100).toFixed(1):'–'}<span class="u">%</span></div>
+      <div class="ks">26년 ${f0(a26[5])}천 vs 25년 ${f0(a25[5])}천</div></div>
+    <div class="kpi pp"><div class="kl">월평균 증가액</div><div class="kv">${grAvg>=0?'+':''}${f0(grAvg)}<span class="u">천</span></div>
+      <div class="ks">1~6월 평균</div></div>`;
+
+  dc('c-yoy-bar');
+  CH['c-yoy-bar']=new Chart(document.getElementById('c-yoy-bar'),{
+    type:'bar',data:{labels:MO,datasets:[
+      {label:'25년 실적',data:a25,backgroundColor:'rgba(148,163,184,.4)',borderRadius:3},
+      {label:'26년 실적',data:a26.map(v=>v||null),backgroundColor:'rgba(91,110,245,.8)',borderRadius:3},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top',labels:{color:'#94a3b8',font:{size:10},boxWidth:10}},
+        tooltip:{callbacks:{label:ctx=>ctx.raw?ctx.dataset.label+': '+f0(ctx.raw)+'천원':null}}},
+      scales:{y:{beginAtZero:true,ticks:{color:'#5b6373',font:{size:9},callback:v=>f0(v)},grid:{color:'rgba(0,0,0,.08)'}},
+              x:{ticks:{color:'#5b6373',font:{size:9}},grid:{display:false}}}}
+  });
+
+  const grs=a26.map((v,i)=>v>0&&a25[i]>0?+((v-a25[i])/a25[i]*100).toFixed(1):null);
+  dc('c-yoy-gr');
+  CH['c-yoy-gr']=new Chart(document.getElementById('c-yoy-gr'),{
+    type:'bar',data:{labels:MO.slice(0,ACT_MOS),datasets:[{
+      label:'신장률',data:grs.slice(0,ACT_MOS),
+      backgroundColor:grs.slice(0,ACT_MOS).map(v=>v==null?'transparent':v>=0?'rgba(52,211,153,.7)':'rgba(248,113,113,.7)'),
+      borderRadius:4
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw!=null?(ctx.raw>=0?'+':'')+ctx.raw.toFixed(1)+'%':'-'}}},
+      scales:{y:{ticks:{color:'#5b6373',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(0,0,0,.08)'}},
+              x:{ticks:{color:'#5b6373',font:{size:9}},grid:{display:false}}}}
+  });
+
+  let h=`<thead><tr><th class="l">월</th><th>25년 실적</th><th>26년 실적</th><th>증감액</th><th>신장률</th><th>26년 건수</th></tr></thead><tbody>`;
+  for(let i=0;i<12;i++){
+    const v26=a26[i],v25=a25[i];
+    const gr2=v26>0&&v25>0?(v26-v25)/v25:null, diff=v26>0&&v25>0?v26-v25:null;
+    h+=`<tr class="${i<ACT_MOS?'act-row':''}"><td class="l">${MO[i]}</td>
+      <td>${f0(v25)}</td>
+      <td style="color:${v26>0?'var(--acc)':'var(--tx3)'};font-weight:${v26>0?700:400}">${v26>0?f0(v26):'-'}</td>
+      <td style="color:${diff==null?'var(--tx3)':diff>=0?'var(--gr)':'var(--rd)'}">${diff!=null?sg(diff):'-'}</td>
+      <td style="color:${gr2==null?'var(--tx3)':gr2>=0?'var(--gr)':'var(--rd)'}">${gr2!=null?(gr2>=0?'+':'')+(gr2*100).toFixed(1)+'%':'-'}</td>
+      <td style="color:${CNT26[i]>0?'var(--acc3)':'var(--tx3)'}">${CNT26[i]>0?CNT26[i]+'건':'-'}</td>
+    </tr>`;
+  }
+  h+=`<tr class="sum-row"><td class="l">합 계</td>
+    <td>${f0(sum(a25))}</td><td style="color:var(--acc)">${f0(sum26)}</td>
+    <td style="color:${gr>=0?'var(--gr)':'var(--rd)'}">${sg(sum26-sum25same)}</td>
+    <td style="color:${gr>=0?'var(--gr)':'var(--rd)'}">${(gr>=0?'+':'')+(gr*100).toFixed(1)+'%'}</td>
+    <td style="color:var(--acc3)">${sum(CNT26)}건</td></tr>`;
+  document.getElementById('yoy-tbl').innerHTML=h+'</tbody>';
+}
+
+function render(t){
+  if(t==='progress') renderProgress();
+  if(t==='monthly')  renderMonthly();
+  if(t==='weekly')   renderWeekly();
+  if(t==='product')  renderProduct();
+  if(t==='yoy')      renderYoY();
+}
+
+// 초기 실행
+initBadges();
+renderProgress();
+</script>
+
+
+</body></html>

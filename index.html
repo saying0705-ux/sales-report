@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>매출 대시보드 | 전체 요약</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap');
+:root{--bg:#f5f6f8;--surface:#ffffff;--surface2:#eef0f4;--border:#e2e5ec;
+  --accent:#5b6ef5;--teal:#2dd4bf;--green:#34d399;--amber:#fbbf24;--pink:#f472b6;
+  --text:#1a1f2e;--dim:#5b6373;--faint:#9aa1b0;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto}
+/* 네비 */
+.biz-nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,0,0,.07);
+  padding:11px 20px;margin:-24px -24px 24px;flex-wrap:wrap}
+.biz-nav .bn-brand{font-size:12.5px;font-weight:700;color:#e8edf6;margin-right:6px;letter-spacing:-.3px;white-space:nowrap}
+.biz-nav .bn-brand .bn-dim{color:#6b7280;font-weight:500;margin-left:4px}
+.biz-nav a.bn-link{font-size:12.5px;font-weight:600;color:#9aa3b5;text-decoration:none;
+  padding:7px 14px;border-radius:8px;border:1px solid transparent;transition:.15s;white-space:nowrap}
+.biz-nav a.bn-link:hover{color:#1a1f2e;background:rgba(0,0,0,.05)}
+.biz-nav a.bn-link.on{color:#fff;background:var(--accent);border-color:var(--accent)}
+.biz-nav a.bn-link.summary{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.1)}
+.biz-nav a.bn-link.summary.on{background:var(--teal);border-color:var(--teal);color:#06281f}
+@media(max-width:640px){.biz-nav{padding:9px 14px;margin:-16px -16px 16px;gap:5px}
+  .biz-nav .bn-brand{width:100%;margin-bottom:4px}.biz-nav a.bn-link{padding:6px 11px;font-size:11.5px}}
+/* 헤더 */
+.head{margin-bottom:24px}
+.head h1{font-size:23px;font-weight:800;letter-spacing:-.6px;color:#1a1f2e}
+.head .sub{font-size:12.5px;color:var(--dim);margin-top:5px}
+/* 합계 띠 */
+.total-bar{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:26px}
+.total-card{background:#fff;border:2px solid #2543b0;border-radius:16px;padding:26px 30px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:120px}
+.total-card.m{background:#fff;border:2px solid #0d9488}
+.total-card .l{font-size:18px;color:#1e3a8a;font-weight:800;letter-spacing:-.4px;position:relative;z-index:1}
+.total-card.m .l{color:#0d9488}
+.total-card .v{font-size:46px;font-weight:800;letter-spacing:-1.5px;line-height:1;color:#1e3a8a;text-align:right;position:relative;z-index:1}
+.total-card.m .v{color:#0d9488}
+.total-card .v .u{font-size:19px;font-weight:600;color:#9aa1b0;margin-left:4px}
+.total-card .ti{position:absolute;left:24px;top:50%;transform:translateY(-50%);font-size:80px;opacity:.07;z-index:0}
+/* 사업 카드 */
+.section-label{font-size:13px;font-weight:700;color:var(--dim);margin:8px 0 14px;display:flex;align-items:center;gap:7px}
+.section-label::before{content:'';width:3px;height:13px;background:var(--accent);border-radius:2px}
+/* 행 기반 비교 매트릭스 */
+.matrix{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.mx-row{display:grid;grid-template-columns:130px 1fr 1fr 1fr;border-bottom:1px solid var(--border)}
+.mx-row:last-child{border-bottom:none}
+.mx-label{display:flex;align-items:center;padding:16px 18px;font-size:12px;font-weight:700;color:var(--text-dim);background:rgba(30,58,138,.04);border-right:1px solid var(--border);letter-spacing:-.2px}
+.mx-cell{padding:16px 20px;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center}
+.mx-cell:last-child{border-right:none}
+.mx-cell.soon{opacity:.6}
+/* 헤더행 */
+.mx-head{background:linear-gradient(135deg,#1e3a8a 0%,#2543b0 100%)}
+.mx-head .mx-label{background:transparent;border-right:1px solid rgba(255,255,255,.15)}
+.mx-biz{flex-direction:row;align-items:center;justify-content:space-between;text-decoration:none;border-right:1px solid rgba(255,255,255,.15);transition:.15s;cursor:pointer}
+.mx-biz:hover{background:rgba(255,255,255,.08)}
+.mx-biz .mb-name{font-size:16px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.mx-biz.soon .mb-name{color:rgba(255,255,255,.55)}
+.biz-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px}
+.biz-badge.live{background:rgba(255,255,255,.2);color:#fff}
+.biz-badge.soon{background:rgba(255,255,255,.12);color:rgba(255,255,255,.7)}
+/* 숫자 셀 */
+.mx-big{font-size:30px;font-weight:800;color:#1e3a8a;letter-spacing:-1px;line-height:1}
+.mx-big .u{font-size:14px;font-weight:600;color:var(--dim);margin-left:3px}
+.mx-cell.soon .mx-big{color:#c3c8d4}
+.mx-mid{font-size:22px;font-weight:800;color:#0d9488;letter-spacing:-.5px;line-height:1}
+.mx-mid .u{font-size:12px;font-weight:600;color:var(--dim);margin-left:2px}
+.mx-cell.soon .mx-mid{color:#c3c8d4}
+/* 특이사항 행 */
+.mx-note-row .mx-cell{background:rgba(30,58,138,.02)}
+.mx-note{font-size:11.5px;color:var(--text-dim);line-height:1.6}
+.mx-note b{color:#1e3a8a;font-weight:700}
+.footer{margin-top:28px;padding-top:18px;border-top:1px solid var(--border);font-size:11px;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:860px){.total-bar{grid-template-columns:1fr}.total-card .v{font-size:36px}
+  .mx-row{grid-template-columns:90px 1fr 1fr 1fr}.mx-label{padding:12px 10px;font-size:11px}
+  .mx-cell{padding:12px 10px}.mx-big{font-size:19px}.mx-mid{font-size:15px}.mx-biz .mb-name{font-size:12px}
+  .biz-badge{display:none}.mx-note{font-size:10px}}
+/* 분석 차트 섹션 */
+.analysis{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.ana-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+.ana-card.full{grid-column:1/-1}
+.ana-card h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px}
+.ana-card .ad{font-size:11.5px;color:var(--faint);margin-bottom:16px}
+.ana-chart{position:relative;height:240px}
+.gauge-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gauge-item{text-align:center;padding:6px}
+.gauge-item .gv{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.gauge-item .gn{font-size:12px;color:var(--text-dim);margin-top:4px;font-weight:600}
+.gauge-item .gt{font-size:10.5px;color:var(--faint);margin-top:2px}
+.gbar{height:7px;background:var(--surface2);border-radius:4px;margin-top:10px;overflow:hidden}
+.gbar .gfill{height:100%;border-radius:4px}
+@media(max-width:860px){.analysis{grid-template-columns:1fr}.gauge-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="biz-nav">
+  <span class="bn-brand">매출 대시보드<span class="bn-dim">2026</span></span>
+  <a class="bn-link summary on" href="index.html">📊 전체 요약</a>
+  <a class="bn-link" href="jasamol.html">자사몰</a>
+  <a class="bn-link" href="platform.html">플랫폼파트</a>
+  <a class="bn-link" href="julab.html">주랩</a>
+</div>
+
+<div class="wrap">
+  <div class="head">
+    <h1>2026 사업별 매출 통합 요약</h1>
+    <div class="sub">NE능률 디지털마케팅파트 · 3개 사업 통합 관리 · 사업명을 클릭하면 상세 대시보드로 이동</div>
+  </div>
+
+  <div class="total-bar">
+    <div class="total-card">
+      <div class="ti">💰</div>
+      <div class="l">26년 팀 매출 (누계)</div>
+      <div class="v" id="totalYtd">-<span class="u">만원</span></div>
+    </div>
+    <div class="total-card m">
+      <div class="ti">📈</div>
+      <div class="l">6월 팀 매출</div>
+      <div class="v" id="totalMonth">-<span class="u">만원</span></div>
+    </div>
+  </div>
+
+  <div class="section-label">사업별 비교</div>
+  <div class="matrix">
+    <!-- 헤더 행: 사업명 -->
+    <div class="mx-row mx-head">
+      <div class="mx-label"></div>
+      <a class="mx-cell mx-biz" href="jasamol.html"><span class="mb-name">자사몰</span><span class="biz-badge live">운영중</span></a>
+      <a class="mx-cell mx-biz" href="platform.html"><span class="mb-name">플랫폼파트</span><span class="biz-badge live">운영중</span></a>
+      <a class="mx-cell mx-biz soon" href="julab.html"><span class="mb-name">주랩</span><span class="biz-badge soon">준비중</span></a>
+    </div>
+    <!-- 누적매출 행 -->
+    <div class="mx-row">
+      <div class="mx-label">26년 누적매출</div>
+      <div class="mx-cell"><div class="mx-big">2,880<span class="u">만원</span></div></div>
+      <div class="mx-cell"><div class="mx-big">41,734<span class="u">만원</span></div></div>
+      <div class="mx-cell soon"><div class="mx-big">-</div></div>
+    </div>
+    <!-- 월매출 행 -->
+    <div class="mx-row">
+      <div class="mx-label">6월 매출</div>
+      <div class="mx-cell"><div class="mx-mid">410<span class="u">만원</span></div></div>
+      <div class="mx-cell"><div class="mx-mid">6,440<span class="u">만원</span></div></div>
+      <div class="mx-cell soon"><div class="mx-mid">-</div></div>
+    </div>
+    <!-- 특이사항 행 -->
+    <div class="mx-row mx-note-row">
+      <div class="mx-label">특이사항</div>
+      <div class="mx-cell"><div class="mx-note">전년 대비 <b>51.7%</b> 달성<br>6월 중고등 교재 비중 <b>29.4%</b>로 상승</div></div>
+      <div class="mx-cell"><div class="mx-note">2Q 전망 대비 <b>54.2%</b> 달성<br>Tutor/NELT 안분 + 교재류 당월 기준</div></div>
+      <div class="mx-cell soon"><div class="mx-note">대시보드 준비 중<br>데이터 입력 대기</div></div>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:26px">통합 분석</div>
+  <div class="analysis">
+    <div class="ana-card">
+      <h3>사업별 매출 비중</h3>
+      <div class="ad">26년 누적매출 기준 · 단위 만원</div>
+      <div class="ana-chart"><canvas id="shareChart"></canvas></div>
+    </div>
+    <div class="ana-card">
+      <h3>6월 성과 — 월평균 대비</h3>
+      <div class="ad">6월 매출이 1~6월 월평균 대비 얼마인지</div>
+      <div class="ana-chart"><canvas id="junChart"></canvas></div>
+    </div>
+    <div class="ana-card full">
+      <h3>목표 달성률</h3>
+      <div class="ad">각 사업 자체 목표 기준 · 사업 형태가 달라 사업 간 절대 비교는 지양</div>
+      <div class="gauge-row" id="gaugeRow"></div>
+    </div>
+    <div class="ana-card full">
+      <h3>26년 월별 매출 추세</h3>
+      <div class="ad">2026년 1~6월 · 단위 만원 · 사업 규모 차이로 자사몰은 보조축</div>
+      <div class="ana-chart" style="height:280px"><canvas id="trendChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>각 사업 데이터는 사업별 구글시트와 연동 · 시트 갱신 시 자동 반영</span>
+    <span id="updated"></span>
+  </div>
+</div>
+<script>
+  // 합계 계산 (만원 단위)
+  const ytd = 2880 + 41734 + 0;      // 자사몰 + 플랫폼 + 주랩
+  const month = 410 + 6440 + 0;
+  document.getElementById('totalYtd').innerHTML = ytd.toLocaleString() + '<span class="u">만원</span>';
+  document.getElementById('totalMonth').innerHTML = month.toLocaleString() + '<span class="u">만원</span>';
+  document.getElementById('updated').textContent = '업데이트: ' + new Date().toLocaleDateString('ko-KR');
+
+  // ===== 통합 분석 차트 =====
+  const SD = {
+    jasamol: {monthly:[262,301,301,452,1155,410], ytd:2881, jun:410, avg:480, ach:51.7, color:'#5b6ef5'},
+    platform:{monthly:[8182,7030,6899,6745,6438,6440], ytd:41734, jun:6440, avg:6956, ach:54.2, color:'#34d399'},
+    julab:   {monthly:[null,null,null,null,null,null], ytd:0, jun:0, avg:0, ach:null, color:'#fbbf24'},
+  };
+  const MONTHS6 = ['1월','2월','3월','4월','5월','6월'];
+  const fmt = n => n.toLocaleString('ko-KR');
+  const axisColor = '#5b6373', gridColor = 'rgba(0,0,0,.07)';
+
+  function safe(fn){try{fn();}catch(e){console.error(e);}}
+
+  const totalYtd = SD.jasamol.ytd + SD.platform.ytd + SD.julab.ytd;
+
+  // 도넛 가운데 총합 + 조각 % 표시 플러그인
+  const donutLabels = {
+    id:'donutLabels',
+    afterDraw(chart){
+      const {ctx}=chart; const meta=chart.getDatasetMeta(0);
+      const cx=(chart.chartArea.left+chart.chartArea.right)/2;
+      const cy=(chart.chartArea.top+chart.chartArea.bottom)/2;
+      // 가운데 총합
+      ctx.save();
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillStyle='#1a1f2e'; ctx.font='700 19px Pretendard';
+      ctx.fillText(fmt(totalYtd), cx, cy-6);
+      ctx.fillStyle='#9aa1b0'; ctx.font='500 11px Pretendard';
+      ctx.fillText('만원 누적', cx, cy+14);
+      // 조각 % (5% 이상만)
+      meta.data.forEach((arc,i)=>{
+        const val=chart.data.datasets[0].data[i];
+        const pct=val/totalYtd*100;
+        if(pct<5) return;
+        const ang=(arc.startAngle+arc.endAngle)/2;
+        const r=(arc.innerRadius+arc.outerRadius)/2;
+        const x=cx+Math.cos(ang)*r, y=cy+Math.sin(ang)*r;
+        ctx.fillStyle='#fff'; ctx.font='700 13px Pretendard';
+        ctx.fillText(pct.toFixed(1)+'%', x, y);
+      });
+      ctx.restore();
+    }
+  };
+
+  // 막대 위 수치 표시 플러그인
+  const barLabels = {
+    id:'barLabels',
+    afterDatasetsDraw(chart){
+      const {ctx}=chart;
+      chart.data.datasets.forEach((ds,di)=>{
+        const meta=chart.getDatasetMeta(di);
+        meta.data.forEach((bar,i)=>{
+          const v=ds.data[i]; if(v==null) return;
+          ctx.save();
+          ctx.textAlign='center'; ctx.textBaseline='bottom';
+          ctx.fillStyle = di===1 ? '#1a1f2e' : '#9aa1b0';
+          ctx.font = di===1 ? '700 11px Pretendard' : '500 10px Pretendard';
+          ctx.fillText(fmt(v), bar.x, bar.y-3);
+          ctx.restore();
+        });
+      });
+    }
+  };
+
+  // 1) 비중 도넛
+  safe(()=>new Chart(document.getElementById('shareChart'),{
+    type:'doughnut',
+    data:{labels:['자사몰','플랫폼파트','주랩'],datasets:[{
+      data:[SD.jasamol.ytd,SD.platform.ytd,SD.julab.ytd||0.0001],
+      backgroundColor:[SD.jasamol.color,SD.platform.color,'#d4d8e2'],borderColor:'#fff',borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+      plugins:{legend:{position:'bottom',labels:{color:axisColor,font:{family:'Pretendard',size:12},padding:14,
+        generateLabels(chart){const d=chart.data;const t=totalYtd;
+          return d.labels.map((l,i)=>{const v=d.datasets[0].data[i];const pct=i===2&&SD.julab.ytd===0?'-':(v/t*100).toFixed(1)+'%';
+            return {text:l+' '+pct,fillStyle:d.datasets[0].backgroundColor[i],strokeStyle:'#fff',lineWidth:1,index:i};});}}},
+        tooltip:{callbacks:{label:c=>c.label+': '+fmt(c.parsed)+'만원 ('+(c.parsed/totalYtd*100).toFixed(1)+'%)'}}}},
+    plugins:[donutLabels]}));
+
+  // 2) 6월 vs 월평균
+  safe(()=>{
+    const jR=Math.round(SD.jasamol.jun/SD.jasamol.avg*100);
+    const pR=Math.round(SD.platform.jun/SD.platform.avg*100);
+    new Chart(document.getElementById('junChart'),{
+      type:'bar',
+      data:{labels:['자사몰  (6월=평균 '+jR+'%)','플랫폼파트  (6월=평균 '+pR+'%)'],datasets:[
+        {label:'월평균(1~6월)',data:[SD.jasamol.avg,SD.platform.avg],backgroundColor:'rgba(120,130,150,.35)',borderRadius:4},
+        {label:'6월',data:[SD.jasamol.jun,SD.platform.jun],backgroundColor:[SD.jasamol.color,SD.platform.color],borderRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:18}},
+        plugins:{legend:{labels:{color:axisColor,font:{family:'Pretendard',size:11},usePointStyle:true,padding:12}},
+          tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)+'만원'}}},
+        scales:{x:{ticks:{color:axisColor,font:{family:'Pretendard',size:11}},grid:{display:false}},
+          y:{ticks:{color:axisColor,font:{size:10},callback:v=>fmt(v)},grid:{color:gridColor}}}},
+      plugins:[barLabels]});
+  });
+
+  // 3) 달성률 게이지 3개
+  (function(){
+    const row=document.getElementById('gaugeRow');
+    const items=[['자사몰',SD.jasamol],['플랫폼파트',SD.platform],['주랩',SD.julab]];
+    row.innerHTML=items.map(([name,d])=>{
+      const has=d.ach!==null;
+      const v=has?d.ach:0;
+      return `<div class="gauge-item">
+        <div class="gv" style="color:${has?d.color:'#c3c8d4'}">${has?v.toFixed(1)+'%':'-'}</div>
+        <div class="gn">${name}</div>
+        <div class="gt">${has?'자체 목표 대비':'준비 중'}</div>
+        <div class="gbar"><div class="gfill" style="width:${has?Math.min(v,100):0}%;background:${has?d.color:'transparent'}"></div></div>
+      </div>`;
+    }).join('');
+  })();
+
+  // 4) 26년 월별 추세 (자사몰 보조축)
+  safe(()=>new Chart(document.getElementById('trendChart'),{
+    data:{labels:MONTHS6,datasets:[
+      {type:'line',label:'플랫폼파트',data:SD.platform.monthly,borderColor:SD.platform.color,backgroundColor:'rgba(52,211,153,.1)',tension:.3,pointRadius:3,fill:true,yAxisID:'y'},
+      {type:'line',label:'자사몰',data:SD.jasamol.monthly,borderColor:SD.jasamol.color,backgroundColor:'rgba(91,110,245,.08)',tension:.3,pointRadius:3,fill:true,yAxisID:'y1'}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{color:axisColor,font:{family:'Pretendard',size:11},usePointStyle:true,padding:14}},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)+'만원'}}},
+      scales:{x:{ticks:{color:axisColor,font:{family:'Pretendard',size:11}},grid:{display:false}},
+        y:{position:'left',title:{display:true,text:'플랫폼파트 (만원)',color:axisColor,font:{size:10}},ticks:{color:axisColor,font:{size:10},callback:v=>fmt(v)},grid:{color:gridColor}},
+        y1:{position:'right',title:{display:true,text:'자사몰 (만원)',color:axisColor,font:{size:10}},ticks:{color:axisColor,font:{size:10},callback:v=>fmt(v)},grid:{drawOnChartArea:false}}}}}));
+</script>
+</body>
+</html>
